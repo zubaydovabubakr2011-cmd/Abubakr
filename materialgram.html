@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121215"><title>Materialgram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121215;--s1:#1b1b20;--s2:#25252c;--s3:#30303a;--tx:#ececf2;--mut:#9b9bab;--ac:#a78bfa;--ac-c:color-mix(in srgb,var(--ac) 24%,var(--s1));--on:#1a0f2e;--red:#ff8a9b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:500 15px/1.4 Manrope,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;outline:0}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mut{color:var(--mut)}.ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ic{flex:none}
+[hidden]{display:none!important}
+#app{height:100dvh;overflow:hidden;position:relative}
+#page{height:100%;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 120px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;padding:8px 4px 12px}h3{font-size:18px;font-weight:800;margin:4px 0 12px}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin:22px 4px 8px}
+.search{display:flex;gap:10px;align-items:center;background:var(--s2);border-radius:28px;padding:0 16px;height:48px;color:var(--mut)}
+.search input{flex:1;color:var(--tx)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 8px;scrollbar-width:none}
+.chip{flex:none;padding:8px 16px;border-radius:14px;background:var(--s1);color:var(--mut);font-weight:600;transition:background .2s,color .2s}
+.chip.on{background:var(--ac-c);color:var(--ac)}
+.row{display:flex;gap:14px;align-items:center;width:100%;padding:10px 8px;border-radius:20px;text-align:left;transition:background .15s}
+.row:active{background:var(--s1)}.mid{flex:1;min-width:0}.mid b{display:block}
+.end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bdg{font-style:normal;font-size:12px;font-weight:800;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--ac);color:var(--on);display:grid;place-items:center}
+.av{border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;flex:none;position:relative}
+.av.grp{background:var(--ac-c);color:var(--ac)}
+.avw{position:relative;flex:none}.dot{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#6ee7a0;border:3px solid var(--bg)}
+.empty{text-align:center;color:var(--mut);padding:64px 24px;display:grid;gap:8px;justify-items:center}
+.fab{position:fixed;right:20px;bottom:calc(98px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:var(--ac);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 24px #0006;z-index:5;transition:transform .15s}.fab:active{transform:scale(.92)}
+#nav{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;background:var(--s2);border-radius:28px;padding:6px;z-index:6}
+#nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:22px;font-size:11px;font-weight:600;color:var(--mut);position:relative;transition:background .25s,color .25s}
+#nav button.on{background:var(--ac-c);color:var(--ac)}
+#nav i{position:absolute;top:4px;left:calc(50% + 6px);font-style:normal;font-size:10px;font-weight:800;background:var(--ac);color:var(--on);border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.card{background:var(--s1);border-radius:24px;padding:16px;display:grid;gap:12px}
+.me-card{display:flex;gap:14px;align-items:center}
+.btn{width:100%;height:50px;border-radius:25px;background:var(--ac);color:var(--on);font-weight:800;transition:transform .12s}.btn:active{transform:scale(.97)}
+.btn.tonal{background:var(--s3);color:var(--tx)}.btn.danger,.danger{color:var(--red)}.btn.danger{background:var(--s2)}
+.link{color:var(--ac);padding:10px;font-weight:600}
+input.f,.auth input,.panel>input{width:100%;height:50px;border-radius:16px;background:var(--s2);padding:0 16px;margin-bottom:10px}
+.add{display:flex;gap:8px}.add input{margin:0;flex:1;text-transform:uppercase}.add .btn{width:auto;padding:0 22px}
+.idbox{display:flex;justify-content:space-between;align-items:center;background:var(--s2);border-radius:16px;padding:10px 10px 10px 16px;font-weight:800;letter-spacing:.14em;font-size:18px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.ib:active{background:var(--s2)}
+.sw{width:52px;height:30px;border-radius:15px;background:var(--s3);position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:transform .2s,background .2s}
+.sw.on{background:var(--ac-c)}.sw.on::after{transform:translateX(22px);background:var(--ac)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}.swatches .on{border-color:var(--tx)}
+.auth{max-width:380px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px;text-align:center}
+.auth h1{padding:0}.logo{width:68px;height:68px;border-radius:24px;background:var(--ac-c);color:var(--ac);display:grid;place-items:center;margin:0 auto 8px}.auth .btn{margin-top:4px}
+#chat{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;z-index:10}
+#chat.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.chead{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:var(--s1)}
+.hd{flex:1;display:flex;gap:12px;align-items:center;min-width:0}.hd b{display:block}.hd small{color:var(--mut)}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.msg{display:flex}.msg.me{justify-content:flex-end}
+.bub{max-width:82%;padding:9px 13px 6px;border-radius:20px 20px 20px 6px;background:var(--s2);word-break:break-word;white-space:pre-wrap;animation:pop .18s ease-out}
+.me .bub{background:var(--mine,var(--ac));color:var(--on);border-radius:20px 20px 6px 20px}
+.bub em{display:flex;gap:4px;justify-content:flex-end;align-items:center;font-style:normal;font-size:11px;opacity:.65;margin-top:2px}
+.bub.del{opacity:.6;font-style:italic}.who{display:block;font-size:12px;color:var(--ac);margin-bottom:2px}.me .who{color:inherit}
+.rq{border-left:3px solid currentColor;padding:2px 8px;margin-bottom:5px;font-size:13px;opacity:.85;white-space:normal;background:#0002;border-radius:4px 10px 10px 4px}.rq b{display:block}
+.comp{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--s1)}
+.comp textarea{flex:1;max-height:120px;resize:none;background:var(--s2);border-radius:24px;padding:13px 18px;line-height:1.3}
+.send{width:48px;height:48px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.send:disabled{opacity:.35;transform:scale(.88)}
+.rbar{display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;background:var(--s1);border-top:1px solid var(--s3);color:var(--ac)}.rbar>div{flex:1;min-width:0}.rbar span{color:var(--mut)}
+#sheet{position:fixed;inset:0;z-index:20;pointer-events:none}#sheet.on{pointer-events:auto}
+.scrim{position:absolute;inset:0;background:#0009;opacity:0;transition:opacity .2s}.on .scrim{opacity:1}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:85dvh;overflow-y:auto;background:var(--s1);border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.on .panel{transform:none}.grab{display:block;width:36px;height:4px;border-radius:2px;background:var(--s3);margin:0 auto 14px}
+.acts button,.pk{display:flex;gap:14px;align-items:center;width:100%;padding:14px 4px;text-align:left}.panel .btn{margin-top:8px}
+.pick{max-height:38dvh;overflow-y:auto;margin-bottom:6px}.pk input{accent-color:var(--ac);width:20px;height:20px;order:3;margin-left:auto}.pk span{flex:1}
+#toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--s3);padding:12px 20px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.note{font-size:13px;color:var(--mut);background:var(--s1);border-radius:16px;padding:12px 14px;text-align:left}
+</style></head>
+<body><div id="auth"></div>
+<div id="app" hidden><main id="page"></main><nav id="nav"></nav><section id="chat"></section></div>
+<div id="sheet"></div><div id="toast" role="status"></div>
+<script type="module">
+// Вставьте конфиг из Firebase Console → Project settings → Your apps → Web. Пока там PASTE — работает демо-режим без Firebase.
+const config={apiKey:'PASTE',authDomain:'PASTE',projectId:'PASTE',appId:'PASTE'};
+const cfgOk=config.apiKey!=='PASTE',DEMO=!cfgOk;
+function demoShim(){
+ class TS{constructor(m){this.m=m}toMillis(){return this.m}}
+ const ST={},L=new Set(),T=v=>v?.toMillis?v.toMillis():+v||0;
+ const R=p=>({path:p,id:p.split('/').pop()});
+ const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o,(k,v)=>v instanceof TS?{__t:v.m}:v),(k,v)=>v&&v.__t!==undefined?new TS(v.__t):v);
+ const val=(cur,v)=>v?.__sv?new TS(Date.now()):v?.__inc!==undefined?(cur||0)+v.__inc:v?.__au?[...new Set([...(cur||[]),...v.__au])]:v;
+ const all=d=>Object.fromEntries(Object.entries(d).map(([k,v])=>[k,val(undefined,v)]));
+ const setF=(o,k,v)=>{const p=k.split('.');let t=o;p.slice(0,-1).forEach(s=>t=t[s]??(t[s]={}));const l=p.at(-1);t[l]=val(t[l],v)};
+ const gf=(o,f)=>f.split('.').reduce((a,k)=>a?.[k],o);
+ const emit=()=>queueMicrotask(()=>[...L].forEach(l=>l.run()));
+ const colIds=c=>Object.keys(ST).filter(k=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/'));
+ const ds=k=>({id:k.split('/').pop(),ref:R(k),exists:()=>k in ST,data:()=>clone(ST[k]),metadata:{hasPendingWrites:false,fromCache:false}});
+ const qKeys=q=>{let ks=colIds(q.col);const C=q.cons||[];
+  C.filter(c=>c.t==='w').forEach(c=>ks=ks.filter(k=>{const v=gf(ST[k],c.f);return c.op==='=='?v===c.v:Array.isArray(v)&&v.includes(c.v)}));
+  const o=C.find(c=>c.t==='o');if(o)ks.sort((a,b)=>T(gf(ST[a],o.f))-T(gf(ST[b],o.f)));
+  const l=C.find(c=>c.t==='l');return l?ks.slice(-l.n):ks};
+ const qSnap=(q,ch=[])=>{const docs=qKeys(q).map(ds);return {docs,empty:!docs.length,size:docs.length,docChanges:()=>ch,metadata:{hasPendingWrites:false,fromCache:false}}};
+ /* auth */
+ const auth={currentUser:null},AL=new Set(),acc={};
+ const setUser=u=>{auth.currentUser=u;AL.forEach(f=>f(u))};
+ const mk=(e,n='')=>({uid:'u_'+Math.random().toString(36).slice(2,9),email:e,displayName:n,photoURL:''});
+ /* bots */
+ const BOTS={bot_alice:['Алиса Воронова','ALICE777'],bot_max:['Макс Лебедев','MAX55555'],bot_lena:['Лена Орлова','LENA2026']};
+ const SAY=['Ого, звучит здорово!','Согласна, давай так и сделаем.','Скину мысли чуть позже.','А можно подробнее?','Принято, спасибо!','Хорошая идея, поддерживаю.','Давай созвонимся вечером?'];
+ let n=0;
+ const put=(chat,from,text,ago,extra={})=>{ST[`chats/${chat}/messages/s${++n}`]={from,text,at:new TS(Date.now()-ago),...extra}};
+ function hook(col,m){const x=col.match(/^chats\/([^/]+)\/messages$/);if(!x||ST['profiles/'+m.from]?.bot)return;
+  const cp='chats/'+x[1],bots=ST[cp].members.filter(i=>ST['profiles/'+i]?.bot);if(!bots.length)return;
+  const b=bots[Math.floor(Math.random()*bots.length)];
+  setTimeout(()=>{ST[cp].read[b]=new TS(Date.now());emit()},700);
+  setTimeout(()=>{const t=SAY[Math.floor(Math.random()*SAY.length)];put(x[1],b,t,0);const c=ST[cp];
+   Object.assign(c,{lastText:t,lastFrom:b,updatedAt:new TS(Date.now())});c.read[b]=new TS(Date.now());
+   c.members.forEach(u=>{if(!ST['profiles/'+u]?.bot)c.unread[u]=(c.unread[u]||0)+1});emit()},1700)}
+ function seed(uid){
+  Object.entries(BOTS).forEach(([id,[name,handle]])=>{ST['profiles/'+id]={name,handle,photo:'',bot:true};ST['handles/'+handle]={uid:id};ST['presence/'+id]={online:true,showOnline:true,lastSeen:new TS(Date.now()+1e11)}});
+  ST['users/'+uid].friends=['bot_alice','bot_max'];
+  const dm=[uid,'bot_alice'].sort().join('_'),g='g_demo_'+uid,H=3600e3;
+  ST['chats/'+dm]={type:'dm',members:[uid,'bot_alice'],createdAt:new TS(Date.now()-5*H),updatedAt:new TS(Date.now()-60e3),lastText:'Добавь Лену по ID LENA2026 в «Контактах».',lastFrom:'bot_alice',unread:{[uid]:1},read:{bot_alice:new TS(Date.now())}};
+  put(dm,'bot_alice','Привет! Это демо Materialgram.',5*H);put(dm,uid,'Привет! Как тут всё устроено?',4*H);
+  put(dm,'bot_alice','Нажми на сообщение, чтобы ответить, изменить или удалить.',3*H);put(dm,'bot_alice','Добавь Лену по ID LENA2026 в «Контактах».',60e3);
+  ST['chats/'+g]={type:'group',name:'Дизайн-команда',admin:'bot_max',members:[uid,'bot_alice','bot_max'],createdAt:new TS(Date.now()-9*H),updatedAt:new TS(Date.now()-2*H),lastText:'Макет готов к ревью.',lastFrom:'bot_max',unread:{},read:{}};
+  put(g,'bot_alice','Всем привет, обновила палитру.',3*H);put(g,'bot_max','Макет готов к ревью.',2*H);emit()}
+ return {seed,
+  initializeApp:()=>({}),getAuth:()=>auth,GoogleAuthProvider:class{},initializeFirestore:()=>({}),persistentLocalCache:()=>0,persistentMultipleTabManager:()=>0,
+  doc:(_,...s)=>R(s.join('/')),collection:(_,...s)=>({col:s.join('/')}),query:(c,...cons)=>({col:c.col,cons}),
+  where:(f,op,v)=>({t:'w',f,op,v}),orderBy:f=>({t:'o',f}),limitToLast:n=>({t:'l',n}),
+  serverTimestamp:()=>({__sv:1}),increment:n=>({__inc:n}),arrayUnion:(...a)=>({__au:a}),
+  writeBatch:()=>{const q=[];return{set:(r,d)=>{q.push([r,d])},commit:async()=>{q.forEach(([r])=>{if(r.path.startsWith('handles/')&&r.path in ST)throw{code:'permission-denied'}});q.forEach(([r,d])=>{ST[r.path]=all(d)});emit()}}},
+  getDoc:async r=>ds(r.path),getDocs:async q=>qSnap(q),
+  setDoc:async(r,d)=>{ST[r.path]=all(d);emit()},
+  updateDoc:async(r,d)=>{if(!(r.path in ST))throw Object.assign(new Error('Документ не найден'),{code:'not-found'});for(const k in d)setF(ST[r.path],k,d[k]);emit()},
+  addDoc:async(c,d)=>{const p=c.col+'/d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ST[p]=all(d);emit();hook(c.col,ST[p]);return R(p)},
+  onSnapshot:(ref,a,b)=>{const cb=typeof a==='function'?a:b,isDoc=ref.col===undefined;let prev=null;
+   const run=()=>{if(isDoc){const j=JSON.stringify(ST[ref.path]??null);if(j===prev)return;prev=j;cb(ds(ref.path))}
+    else{const ks=qKeys(ref),cur=new Map(ks.map(k=>[k,JSON.stringify(ST[k])])),ch=[];
+     ks.forEach(k=>{if(!prev)ch.push({type:'added',doc:ds(k)});else if(!prev.has(k))ch.push({type:'added',doc:ds(k)});else if(prev.get(k)!==cur.get(k))ch.push({type:'modified',doc:ds(k)})});
+     if(prev)prev.forEach((_,k)=>{if(!cur.has(k))ch.push({type:'removed',doc:ds(k)})});
+     if(prev&&!ch.length&&prev.size===cur.size)return;prev=cur;cb(qSnap(ref,ch))}};
+   const l={run};L.add(l);queueMicrotask(run);return()=>L.delete(l)},
+  onAuthStateChanged:(a,f)=>{AL.add(f);queueMicrotask(()=>f(auth.currentUser))},
+  createUserWithEmailAndPassword:async(a,e,p)=>{if(!/^\S+@\S+\.\S+$/.test(e))throw{code:'auth/invalid-email'};if(p.length<6)throw{code:'auth/weak-password'};if(acc[e])throw{code:'auth/email-already-in-use'};const u=mk(e);acc[e]={u,p};setUser(u);return{user:u}},
+  signInWithEmailAndPassword:async(a,e,p)=>{if(!acc[e]||acc[e].p!==p)throw{code:'auth/invalid-credential'};setUser(acc[e].u)},
+  signInWithPopup:async()=>{acc['demo@materialgram.app']??={u:{...mk('demo@materialgram.app','Демо-пользователь'),uid:'u_demo'},p:''};setUser(acc['demo@materialgram.app'].u)},
+  signOut:async()=>setUser(null),updateProfile:async(u,p)=>Object.assign(u,p)}
+}
+
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
+const FB=cfgOk?Object.assign({},await import(G+'firebase-app.js'),await import(G+'firebase-auth.js'),await import(G+'firebase-firestore.js')):demoShim();
+const {initializeApp,getAuth,GoogleAuthProvider,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,signOut,updateProfile,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,addDoc,collection,query,where,orderBy,limitToLast,onSnapshot,serverTimestamp,increment,arrayUnion,getDocs,writeBatch}=FB;
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const provider=new GoogleAuthProvider();
+const P={
+message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+settings:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',
+send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+back:'<path d="m15 18-6-6 6-6"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+reply:'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+check2:'<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+palette:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.4-4.5-8-10-8Z"/>',
+more:'<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>'};
+const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={me:null,p:null,chats:[],users:new Map(),tab:'chats',filter:'all',q:'',cur:null,unsubs:[],csub:[],msgs:[],reply:null,edit:null};
+const COLORS=['#a78bfa','#f0abfc','#7dd3fc','#86efac','#fda4af','#fcd34d'];
+const ms=t=>t?.toMillis?t.toMillis():(t||Date.now());
+const hm=t=>new Date(ms(t)).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+const fmt=t=>{const d=new Date(ms(t));return d.toDateString()===new Date().toDateString()?hm(t):d.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'})};
+const ERR={'auth/invalid-credential':'Неверный email или пароль','auth/invalid-email':'Проверьте адрес почты','auth/email-already-in-use':'Эта почта уже зарегистрирована','auth/weak-password':'Пароль должен быть не короче 6 символов','auth/network-request-failed':'Нет соединения с сетью','auth/unauthorized-domain':'Домен не добавлен в Firebase → Authentication → Authorized domains','permission-denied':'Недостаточно прав. Проверьте правила Firestore'};
+const errMsg=e=>ERR[e?.code]||e?.message||'Что-то пошло не так';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
+const wrap=async fn=>{try{return await fn()}catch(e){if(e?.code==='auth/popup-closed-by-user')return;console.error(e);toast(errMsg(e))}};
+
+/* ---------- helpers ---------- */
+const user=id=>S.users.get(id);
+const other=c=>c.members.find(m=>m!==S.me);
+const title=c=>c.type==='group'?c.name:(user(other(c))?.name||'Чат');
+const cur=()=>S.chats.find(c=>c.id===S.cur);
+const online=u=>u&&u.showOnline!==false&&u.online&&Date.now()-ms(u.lastSeen)<150000;
+async function load(ids){const need=[...new Set(ids)].filter(i=>i&&!S.users.has(i));await Promise.all(need.map(async i=>{const [p,pr]=await Promise.all([getDoc(doc(db,'profiles',i)),getDoc(doc(db,'presence',i)).catch(()=>null)]);S.users.set(i,{id:i,...(p.exists()?p.data():{name:'Удалён'}),...(pr&&pr.exists()?pr.data():{showOnline:false})})}));return need.length}
+function av(u,sz=48,dot=false){let a;if(u?.photo)a=`<img class="av" width="${sz}" height="${sz}" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">`;else{const n=u?.name||'?';let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;a=`<div class="av" style="width:${sz}px;height:${sz}px;background:hsl(${h} 32% 28%);color:hsl(${h} 75% 86%)">${esc(n[0].toUpperCase())}</div>`}
+ return `<span class="avw">${a}${dot&&online(u)?'<i class="dot"></i>':''}</span>`}
+const chatAv=(c,sz=48)=>c.type==='group'?`<span class="avw"><div class="av grp" style="width:${sz}px;height:${sz}px">${ic('users',sz/2)}</div></span>`:av(user(other(c)),sz,true);
+function theme(c){document.documentElement.style.setProperty('--ac',c||'#a78bfa');try{localStorage.ac=c||''}catch{}}
+try{if(localStorage.ac)theme(localStorage.ac)}catch{}
+function sheet(html,bind){const s=$('#sheet');s.innerHTML=`<div class="scrim"></div><div class="panel"><i class="grab"></i>${html}</div>`;$('.scrim',s).onclick=closeSheet;requestAnimationFrame(()=>s.classList.add('on'));bind&&bind($('.panel',s))}
+const closeSheet=()=>$('#sheet').classList.remove('on');
+
+/* ---------- auth ---------- */
+function authUI(reg=false){
+ $('#auth').innerHTML=`<div class="auth"><div class="logo">${ic('message',32)}</div><h1>Materialgram</h1><p class="mut">${reg?'Создайте аккаунт':'Войдите, чтобы продолжить'}</p>${DEMO?'<p class="note">Демо-режим: Firebase не подключён. Данные живут только в этой вкладке, а собеседники — встроенные боты. Войдите с любой почтой и паролем от 6 символов или нажмите «Войти в демо».</p>':''}
+ ${reg?'<input id="nm" placeholder="Имя" autocomplete="name">':''}<input id="em" type="email" placeholder="Email" autocomplete="email">
+ <input id="pw" type="password" placeholder="Пароль (от 6 символов)" autocomplete="${reg?'new-password':'current-password'}">
+ <button class="btn" id="go">${reg?'Создать аккаунт':'Войти'}</button><button class="btn tonal" id="gg">${DEMO?'Войти в демо':'Продолжить с Google'}</button>
+ <button class="link" id="sw">${reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Зарегистрироваться'}</button></div>`;
+ $('#sw').onclick=()=>authUI(!reg);
+ $('#gg').onclick=()=>wrap(()=>signInWithPopup(auth,provider));
+ $('#go').onclick=()=>wrap(async()=>{const e=$('#em').value.trim(),p=$('#pw').value;
+  if(reg){const n=$('#nm').value.trim();if(!n)return toast('Введите имя');S.newName=n;const c=await createUserWithEmailAndPassword(auth,e,p);await updateProfile(c.user,{displayName:n})}
+  else await signInWithEmailAndPassword(auth,e,p)});
+}
+async function ensureProfile(u){
+ if((await getDoc(doc(db,'profiles',u.uid))).exists())return;
+ const old=await getDoc(doc(db,'users',u.uid)),o=old.exists()?old.data():{};   // o — данные старой версии (миграция)
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>A[b%32]).join('');
+ const name=(o.name||S.newName||u.displayName||(u.email||'user').split('@')[0]).slice(0,40);
+ for(let i=0;i<8;i++){
+  const h=i===0&&/^[A-Z2-9]{8}$/.test(o.handle||'')?o.handle:rnd(),b=writeBatch(db);
+  b.set(doc(db,'handles',h),{uid:u.uid});
+  b.set(doc(db,'profiles',u.uid),{name,handle:h,photo:o.photo||u.photoURL||''});
+  b.set(doc(db,'users',u.uid),{friends:o.friends||[],folders:o.folders||[],chatTheme:o.chatTheme||{},accent:o.accent||'',showOnline:o.showOnline!==false,notify:o.notify!==false,createdAt:o.createdAt||serverTimestamp()});
+  b.set(doc(db,'presence',u.uid),o.showOnline===false?{online:false,showOnline:false}:{online:true,lastSeen:serverTimestamp(),showOnline:true});
+  try{await b.commit();break}catch(e){if(i===7)throw e}   // ID занят — пробуем другой
+ }
+ if(typeof DEMO!=='undefined'&&DEMO)FB.seed(u.uid);
+}
+function cleanup(){S.unsubs.forEach(f=>f());S.unsubs=[];closeChat();S.chats=[];S.p=null;S.pr=0}
+if(false){$('#auth').innerHTML='<div class="auth"><h1>Нужна настройка</h1><p class="mut">Откройте js/firebase.js и вставьте конфигурацию вашего Firebase-проекта (см. README.md).</p></div>'}
+else onAuthStateChanged(auth,async u=>{
+ cleanup();
+ if(!u){S.me=null;$('#app').hidden=true;$('#auth').hidden=false;return authUI()}
+ await wrap(async()=>{
+  await ensureProfile(u);S.me=u.uid;$('#auth').hidden=true;$('#app').hidden=false;
+  let pa=null,pb=null;   // pa — публичная карточка (profiles), pb — приватные данные (users)
+  const mg=()=>{if(!pa||!pb)return;S.p={id:u.uid,...pb,...pa};S.users.set(u.uid,{...(S.users.get(u.uid)||{}),...S.p});theme(S.p.accent);load(S.p.friends||[]).then(n=>n&&render());if(!S.pr){S.pr=1;presence(true)}render();head()};
+  S.unsubs.push(onSnapshot(doc(db,'profiles',u.uid),s=>{if(s.exists()){pa=s.data();mg()}},e=>toast(errMsg(e))));
+  S.unsubs.push(onSnapshot(doc(db,'users',u.uid),s=>{if(s.exists()){pb=s.data();mg()}},e=>toast(errMsg(e))));
+  S.unsubs.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',u.uid)),onChats,e=>toast(errMsg(e))));});
+});
+
+/* ---------- presence & notifications ---------- */
+function presence(v,show=S.p?.showOnline!==false){if(!S.me||!S.p)return;setDoc(doc(db,'presence',S.me),show?{online:v,lastSeen:serverTimestamp(),showOnline:true}:{online:false,showOnline:false}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{presence(!document.hidden);if(!document.hidden&&S.cur)markRead()});
+addEventListener('pagehide',()=>presence(false));
+setInterval(()=>{if(!document.hidden)presence(true)},60000);
+async function onChats(s){
+ s.docChanges().forEach(ch=>{if(ch.type!=='modified'||s.metadata.hasPendingWrites)return;const d={id:ch.doc.id,...ch.doc.data()};
+  if(d.lastFrom!==S.me&&(d.unread?.[S.me]||0)>0&&document.hidden&&S.p?.notify!==false&&window.Notification&&Notification.permission==='granted')new Notification(title(d),{body:d.lastText})});
+ S.chats=s.docs.map(d=>({id:d.id,...d.data()}));
+ const n=await load(S.chats.flatMap(c=>c.members));
+ render();if(S.cur)head();
+}
+
+/* ---------- pages ---------- */
+const chipsHtml=()=>[['all','Все'],['dm','Личные'],['group','Группы'],['unread','Непрочитанные'],...(S.p.folders||[]).map(f=>['f:'+f.id,f.name])].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-act="filter" data-v="${esc(k)}">${esc(l)}</button>`).join('');
+function visible(){const q=S.q.toLowerCase(),f=S.filter,fo=(S.p.folders||[]).find(x=>'f:'+x.id===f);
+ return S.chats.filter(c=>(f==='all'||(f==='dm'&&c.type!=='group')||(f==='group'&&c.type==='group')||(f==='unread'&&(c.unread?.[S.me]||0)>0)||(fo&&fo.chats.includes(c.id)))&&title(c).toLowerCase().includes(q)).sort((a,b)=>ms(b.updatedAt)-ms(a.updatedAt))}
+function listHtml(){const r=visible().map(c=>{const n=c.unread?.[S.me]||0;return `<button class="row" data-act="chat" data-v="${c.id}">${chatAv(c)}<div class="mid"><b class="ell">${esc(title(c))}</b><span class="mut ell">${c.lastFrom===S.me?'Вы: ':''}${esc(c.lastText||'Нет сообщений')}</span></div><div class="end"><small class="mut">${c.updatedAt?fmt(c.updatedAt):''}</small>${n?`<i class="bdg">${n>99?'99+':n}</i>`:''}</div></button>`}).join('');
+ return r||`<div class="empty">${ic('message',40)}<b>Здесь пока пусто</b><small>Добавьте друга по ID во вкладке «Контакты», чтобы начать переписку.</small></div>`}
+const refreshList=()=>{$('#list').innerHTML=listHtml();$('#chips').innerHTML=chipsHtml();navRender()};
+const pChats=()=>`<h1>Чаты</h1><label class="search">${ic('search',20)}<input id="q" placeholder="Поиск по чатам" value="${esc(S.q)}" autocomplete="off"></label><div class="chips" id="chips">${chipsHtml()}</div><div id="list">${listHtml()}</div><button class="fab" data-act="newchat" aria-label="Новый чат">${ic('plus',26)}</button>`;
+const friendRow=u=>`<button class="row" data-act="dm" data-v="${u.id}">${av(u,48,true)}<div class="mid"><b>${esc(u.name)}</b><span class="mut">${online(u)?'в сети':'не в сети'}</span></div></button>`;
+function pContacts(){const fr=(S.p.friends||[]).map(user).filter(Boolean);
+ return `<h1>Контакты</h1><div class="card"><span class="mut">Ваш ID — отправьте его другу</span><div class="idbox">${esc(S.p.handle)}<button class="ib" data-act="copyid" aria-label="Скопировать ID">${ic('copy',20)}</button></div>
+ <div class="add"><input class="f" id="fid" placeholder="ID друга" maxlength="8" autocapitalize="characters"><button class="btn" data-act="addfriend">Добавить</button></div></div>
+ <h2>Друзья · ${fr.length}</h2>${fr.map(friendRow).join('')||'<div class="empty"><small>Друзей пока нет. Введите ID выше.</small></div>'}
+ <h2>Группы</h2><button class="btn tonal" data-act="newgroup">Создать группу</button>`}
+function pFolders(){const fo=S.p.folders||[];
+ return `<h1>Папки</h1>${fo.map(f=>`<div class="row"><button class="row" style="padding:0" data-act="openfolder" data-v="${f.id}"><span class="av grp" style="width:48px;height:48px">${ic('folder')}</span><div class="mid"><b>${esc(f.name)}</b><span class="mut">Чатов: ${f.chats.filter(id=>S.chats.some(c=>c.id===id)).length}</span></div></button><button class="ib" data-act="editfolder" data-v="${f.id}" aria-label="Изменить папку">${ic('edit',20)}</button></div>`).join('')||`<div class="empty">${ic('folder',40)}<b>Папок пока нет</b><small>Соберите чаты в папки — они появятся фильтрами на главном экране.</small></div>`}<button class="fab" data-act="newfolder" aria-label="Новая папка">${ic('plus',26)}</button>`}
+const tog=(k,l,d)=>`<div class="line"><div><b>${l}</b><div class="mut">${d}</div></div><button class="sw ${S.p[k]!==false?'on':''}" data-act="tog" data-v="${k}" role="switch" aria-checked="${S.p[k]!==false}" aria-label="${l}"></button></div>`;
+const pSettings=()=>`<h1>Настройки</h1><div class="card"><div class="me-card">${av(S.p,56)}<div><b>${esc(S.p.name)}</b><div class="mut">ID ${esc(S.p.handle)}</div></div></div><div class="add"><input class="f" id="nm" value="${esc(S.p.name)}" maxlength="40" style="text-transform:none"><button class="btn" data-act="savename">Сохранить</button></div></div>
+ <h2>Тема</h2><div class="card"><div class="swatches">${COLORS.map(c=>`<button class="${(S.p.accent||COLORS[0])===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="Акцент ${c}"></button>`).join('')}</div></div>
+ <h2>Конфиденциальность</h2><div class="card">${tog('showOnline','Онлайн-статус','Показывать другим, когда вы в сети')}</div>
+ <h2>Уведомления</h2><div class="card">${tog('notify','Уведомления о сообщениях','Работают, пока приложение открыто в браузере')}</div>
+ ${DEMO?'<p class="note" style="margin-top:20px">Демо-режим: изменения не сохраняются после перезагрузки страницы.</p>':''}<h2>Аккаунт</h2><button class="btn danger" data-act="logout">Выйти</button>`;
+const PAGES={chats:pChats,contacts:pContacts,folders:pFolders,settings:pSettings};
+function navRender(){const n=S.chats.reduce((a,c)=>a+(c.unread?.[S.me]||0),0);
+ $('#nav').innerHTML=[['chats','Чаты','message'],['contacts','Контакты','users'],['folders','Папки','folder'],['settings','Настройки','settings']].map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${ic(i)}${l}${k==='chats'&&n?`<i>${n>99?'99+':n}</i>`:''}</button>`).join('')}
+function fullRender(){if(!S.p)return;$('#page').innerHTML=PAGES[S.tab]();navRender()}
+function render(){if(!S.p)return;if(S.tab==='chats'&&$('#list'))return refreshList();if(document.activeElement?.closest?.('#page input'))return;fullRender()}
+const go=t=>{S.tab=t;fullRender();$('#page').scrollTop=0};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)};
+$('#page').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;refreshList()}});
+$('#page').addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)ACT[t.dataset.act]?.(t.dataset.v)});
+
+/* ---------- actions ---------- */
+const upd=d=>wrap(()=>updateDoc(doc(db,'users',S.me),d));
+const ACT={
+ chat:id=>openChat(id),
+ filter:v=>{S.filter=v;refreshList()},
+ newchat:()=>{const fr=(S.p.friends||[]).map(user).filter(Boolean);sheet(`<h3>Новый чат</h3>${fr.map(friendRow).join('')||'<p class="mut">Сначала добавьте друга по ID во вкладке «Контакты».</p>'}<button class="btn tonal" data-act="newgroup">Создать группу</button>`,p=>p.onclick=e=>{const t=e.target.closest('[data-act]');if(t){closeSheet();ACT[t.dataset.act](t.dataset.v)}})},
+ dm:id=>{closeSheet();wrap(()=>openDM(id))},
+ copyid:()=>navigator.clipboard?.writeText(S.p.handle).then(()=>toast('ID скопирован'),()=>toast(S.p.handle)),
+ addfriend:()=>wrap(addFriend),
+ newgroup:()=>groupSheet(),
+ newfolder:()=>folderSheet(),
+ editfolder:id=>folderSheet((S.p.folders||[]).find(f=>f.id===id)),
+ openfolder:id=>{S.filter='f:'+id;go('chats')},
+ accent:c=>upd({accent:c}),
+ tog:async k=>{const v=S.p[k]===false;if(k==='notify'&&v&&window.Notification&&Notification.permission==='default')await Notification.requestPermission();if(k==='notify'&&v&&(!window.Notification||Notification.permission==='denied'))return toast('Разрешите уведомления в настройках браузера');await upd({[k]:v});if(k==='showOnline')presence(true,v)},
+ savename:()=>{const n=$('#nm').value.trim();if(!n)return toast('Имя не может быть пустым');wrap(()=>updateDoc(doc(db,'profiles',S.me),{name:n})).then(()=>toast('Сохранено'))},
+ logout:()=>signOut(auth)};
+async function addFriend(){const h=$('#fid').value.trim().toUpperCase();if(!h)return toast('Введите ID');
+ const hs=await getDoc(doc(db,'handles',h));if(!hs.exists())return toast('Пользователь с таким ID не найден');
+ const id=hs.data().uid;if(id===S.me)return toast('Это ваш собственный ID');
+ await load([id]);await updateDoc(doc(db,'users',S.me),{friends:arrayUnion(id)});toast(`${user(id)?.name||'Пользователь'} добавлен(а)`)}
+async function openDM(uid){const id=[S.me,uid].sort().join('_'),r=doc(db,'chats',id);await load([uid]);
+ if(!(await getDoc(r)).exists())await setDoc(r,{type:'dm',members:[S.me,uid],createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastText:'',lastFrom:'',unread:{},read:{}});
+ openChat(id)}
+function groupSheet(){const fr=(S.p.friends||[]).map(user).filter(Boolean);
+ sheet(`<h3>Новая группа</h3><input id="gn" placeholder="Название группы" maxlength="40"><div class="pick">${fr.map(u=>`<label class="pk"><input type="checkbox" value="${u.id}">${av(u,36)}<span>${esc(u.name)}</span></label>`).join('')||'<p class="mut">Добавьте друзей, чтобы пригласить их в группу.</p>'}</div><button class="btn" id="gs">Создать</button>`,p=>{
+  $('#gs',p).onclick=()=>wrap(async()=>{const n=$('#gn',p).value.trim(),m=[...p.querySelectorAll('.pk input:checked')].map(i=>i.value);
+   if(!n)return toast('Введите название');if(!m.length)return toast('Выберите хотя бы одного участника');
+   const r=await addDoc(collection(db,'chats'),{type:'group',name:n,admin:S.me,members:[S.me,...m],createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastText:'Группа создана',lastFrom:S.me,unread:{},read:{}});
+   closeSheet();openChat(r.id)})})}
+function folderSheet(f){
+ sheet(`<h3>${f?'Папка':'Новая папка'}</h3><input id="fn" placeholder="Название" maxlength="30" value="${esc(f?.name||'')}"><div class="pick">${S.chats.map(c=>`<label class="pk"><input type="checkbox" value="${c.id}" ${f?.chats.includes(c.id)?'checked':''}>${chatAv(c,36)}<span>${esc(title(c))}</span></label>`).join('')||'<p class="mut">Сначала создайте чат.</p>'}</div><button class="btn" id="fs">Сохранить</button>${f?'<button class="btn danger" id="fd">Удалить папку</button>':''}`,p=>{
+  const all=S.p.folders||[];
+  $('#fs',p).onclick=()=>{const n=$('#fn',p).value.trim();if(!n)return toast('Введите название');
+   const item={id:f?.id||Date.now().toString(36),name:n,chats:[...p.querySelectorAll('.pk input:checked')].map(i=>i.value)};
+   upd({folders:f?all.map(x=>x.id===f.id?item:x):[...all,item]});closeSheet()};
+  if(f)$('#fd',p).onclick=()=>{upd({folders:all.filter(x=>x.id!==f.id)});if(S.filter==='f:'+f.id)S.filter='all';closeSheet()}})}
+
+/* ---------- chat screen ---------- */
+async function openChat(id){
+ let c=S.chats.find(x=>x.id===id);
+ if(!c){const s=await getDoc(doc(db,'chats',id));if(!s.exists())return;c={id,...s.data()};S.chats.push(c);await load(c.members)}
+ closeChat();S.cur=id;S.reply=S.edit=null;S.msgs=[];S.first=true;
+ const el=$('#chat');
+ el.innerHTML=`<header class="chead"><button class="ib" id="bk" aria-label="Назад">${ic('back')}</button><div id="hd" class="hd"></div><button class="ib" id="mn" aria-label="Меню чата">${ic('more')}</button></header><div id="msgs" class="msgs"></div><div id="bar"></div><div class="comp"><textarea id="inp" rows="1" placeholder="Сообщение" aria-label="Сообщение"></textarea><button id="snd" class="send" disabled aria-label="Отправить">${ic('send')}</button></div>`;
+ el.classList.add('open');history.pushState({chat:id},'');head();
+ $('#bk').onclick=()=>history.back();
+ $('#mn').onclick=chatMenu;
+ $('#inp').oninput=fit;$('#snd').onclick=send;
+ $('#inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}};
+ $('#msgs').onclick=msgTap;
+ S.csub.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('at'),limitToLast(200)),{includeMetadataChanges:true},s=>{
+  S.msgs=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'}),pending:d.metadata.hasPendingWrites}));
+  const first=S.first;S.first=false;drawMsgs(first);
+  if(first||s.docChanges().some(x=>x.type==='added'&&x.doc.data().from!==S.me))markRead()},e=>toast(errMsg(e))));
+ if(c.type!=='group'){const o=other(c),mu=d=>S.users.set(o,{...(S.users.get(o)||{id:o}),...d});
+  S.csub.push(onSnapshot(doc(db,'profiles',o),s=>{if(s.exists()){mu(s.data());head()}}));
+  S.csub.push(onSnapshot(doc(db,'presence',o),s=>{mu(s.exists()?s.data():{showOnline:false,online:false});head()},()=>{mu({showOnline:false,online:false});head()}))}
+}
+function closeChat(){S.csub.forEach(f=>f());S.csub=[];S.cur=null;$('#chat').classList.remove('open')}
+addEventListener('popstate',()=>{if(S.cur){closeChat();render()}else closeSheet()});
+function head(){const c=cur(),h=$('#hd');if(!c||!h)return;
+ let st='';if(c.type==='group')st=`${c.members.length} участн.`;else{const u=user(other(c));st=online(u)?'в сети':(u?.showOnline!==false&&u?.lastSeen?'был(а) '+fmt(u.lastSeen):'')}
+ h.innerHTML=`${chatAv(c,42)}<div style="min-width:0"><b class="ell">${esc(title(c))}</b><small>${esc(st)}</small></div>`;
+ $('#chat').style.setProperty('--mine',S.p.chatTheme?.[c.id]||'var(--ac)')}
+function drawMsgs(force){const c=cur(),el=$('#msgs');if(!c||!el)return;
+ const near=el.scrollHeight-el.scrollTop-el.clientHeight<140,rd=c.type!=='group'?c.read?.[other(c)]:null;
+ el.innerHTML=S.msgs.map(m=>{const mine=m.from===S.me;
+  const rq=m.replyTo?`<div class="rq"><b>${esc(user(m.replyTo.from)?.name||'')}</b><span class="ell">${esc(m.replyTo.text)}</span></div>`:'';
+  const who=!mine&&c.type==='group'?`<b class="who">${esc(user(m.from)?.name||'')}</b>`:'';
+  const st=mine&&!m.deleted?(m.pending?ic('clock',13):rd&&ms(rd)>=ms(m.at)?ic('check2',15):ic('check',15)):'';
+  return `<div class="msg ${mine?'me':''}" data-id="${m.id}"><div class="bub ${m.deleted?'del':''}">${who}${rq}<span>${m.deleted?'Сообщение удалено':esc(m.text)}</span><em>${m.edited&&!m.deleted?'изменено · ':''}${hm(m.at)}${st}</em></div></div>`}).join('');
+ if(near||force)el.scrollTop=el.scrollHeight}
+function markRead(){const c=cur();if(!c||document.hidden)return;updateDoc(doc(db,'chats',c.id),{['unread.'+S.me]:0,['read.'+S.me]:serverTimestamp()}).catch(()=>{})}
+function fit(){const i=$('#inp');if(!i)return;i.style.height='auto';i.style.height=Math.min(i.scrollHeight,120)+'px';$('#snd').disabled=!i.value.trim()}
+function bar(){const b=$('#bar');if(!b)return;const r=S.reply,e=S.edit;
+ b.innerHTML=r||e?`<div class="rbar">${ic(e?'edit':'reply',18)}<div><b class="ell">${e?'Изменение сообщения':esc(user(r.from)?.name||'')}</b><span class="ell">${esc(e?S.msgs.find(m=>m.id===e)?.text:r.text)}</span></div><button class="ib" id="cx" aria-label="Отменить">${ic('x',18)}</button></div>`:'';
+ if($('#cx'))$('#cx').onclick=()=>{if(S.edit)$('#inp').value='';S.reply=S.edit=null;fit();bar()}}
+function send(){const inp=$('#inp'),t=inp.value.trim(),c=cur();if(!t||!c)return;if(t.length>4000)return toast('Сообщение длиннее 4000 символов');inp.value='';fit();
+ if(S.edit){const id=S.edit;S.edit=null;bar();return wrap(()=>updateDoc(doc(db,'chats',c.id,'messages',id),{text:t,edited:true}))}
+ const rp=S.reply;S.reply=null;bar();
+ const m={text:t,from:S.me,at:serverTimestamp()};if(rp)m.replyTo=rp;
+ const up={lastText:t.slice(0,80),lastFrom:S.me,updatedAt:serverTimestamp(),['read.'+S.me]:serverTimestamp()};
+ c.members.forEach(u=>{if(u!==S.me)up['unread.'+u]=increment(1)});
+ wrap(()=>Promise.all([addDoc(collection(db,'chats',c.id,'messages'),m),updateDoc(doc(db,'chats',c.id),up)]))}
+function msgTap(e){const b=e.target.closest('.msg');if(!b)return;const m=S.msgs.find(x=>x.id===b.dataset.id);if(!m||m.deleted||m.pending)return;
+ sheet(`<div class="acts"><button data-a="r">${ic('reply')}Ответить</button>${m.from===S.me?`<button data-a="e">${ic('edit')}Изменить</button><button data-a="d" class="danger">${ic('trash')}Удалить</button>`:''}</div>`,p=>p.onclick=ev=>{
+  const a=ev.target.closest('button')?.dataset.a;if(!a)return;closeSheet();const inp=$('#inp');
+  if(a==='r'){S.reply={id:m.id,text:m.text.slice(0,80),from:m.from};S.edit=null;bar();inp.focus()}
+  if(a==='e'){S.edit=m.id;S.reply=null;inp.value=m.text;fit();bar();inp.focus()}
+  if(a==='d')wrap(()=>updateDoc(doc(db,'chats',cur().id,'messages',m.id),{deleted:true,text:''}))})}
+function chatMenu(){const c=cur();if(!c)return;const now=S.p.chatTheme?.[c.id]||COLORS[0];
+ const mem=c.type==='group'?`<h2>Участники</h2>${c.members.map(i=>user(i)).filter(Boolean).map(u=>`<div class="row">${av(u,40,true)}<div class="mid"><b>${esc(u.name)}${u.id===c.admin?' · админ':''}</b></div></div>`).join('')}`:'';
+ sheet(`<h3>Оформление чата</h3><div class="swatches">${COLORS.map(x=>`<button class="${now===x?'on':''}" style="background:${x}" data-c="${x}" aria-label="Цвет ${x}"></button>`).join('')}</div>${mem}`,p=>p.onclick=e=>{const x=e.target.closest('[data-c]')?.dataset.c;if(!x)return;closeSheet();upd({['chatTheme.'+c.id]:x})})}
+</script></body></html>
