@@ -259,6 +259,14 @@ function firebaseError(e){
   };
   return map[e?.code] || e?.message || "Произошла ошибка.";
 }
+function makePublicId(uid){
+  return "MG"+String(uid||"").replace(/[^a-z0-9]/gi,"").slice(0,8).toUpperCase();
+}
+function asMgId(value){
+  if(!value) return "@—";
+  const raw=String(value).trim();
+  return raw.startsWith("@")?raw:"@"+raw;
+}
 
 $("loginBtn").onclick = async () => {
   const button = $("loginBtn");
@@ -288,10 +296,11 @@ $("registerBtn").onclick = async () => {
     if(pass.length<6) throw {code:"auth/weak-password"};
     const cred=await createUserWithEmailAndPassword(auth,email,pass);
     const uid=cred.user.uid;
-    const mgId="@"+(email.split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()||"user")+uid.slice(0,4);
+    const publicId=makePublicId(uid);
+    const mgId="@"+publicId;
     const name=email.split("@")[0]||"Пользователь";
-    await setDoc(doc(db,"users",uid),{uid,email,name,mgId,createdAt:serverTimestamp()},{merge:true});
-    await setDoc(doc(db,"publicProfiles",uid),{uid,name,mgId,updatedAt:serverTimestamp()});
+    await setDoc(doc(db,"users",uid),{uid,email,name,username:name,publicId,mgId,createdAt:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,"publicProfiles",publicId),{uid,publicId,name,username:name,mgId,updatedAt:serverTimestamp()});
   }catch(e){ $("authError").textContent=firebaseError(e); }
 };
 $("googleBtn").onclick = async () => {
@@ -301,9 +310,10 @@ $("googleBtn").onclick = async () => {
     const uid=cred.user.uid, name=cred.user.displayName||"Пользователь", email=cred.user.email;
     const ref=doc(db,"users",uid), snap=await getDoc(ref);
     if(!snap.exists()){
-      const mgId="@"+(email||"user").split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()+uid.slice(0,4);
-      await setDoc(ref,{uid,email,name,mgId,createdAt:serverTimestamp()},{merge:true});
-      await setDoc(doc(db,"publicProfiles",uid),{uid,name,mgId,updatedAt:serverTimestamp()});
+      const publicId=makePublicId(uid);
+      const mgId="@"+publicId;
+      await setDoc(ref,{uid,email,name,username:name,publicId,mgId,createdAt:serverTimestamp()},{merge:true});
+      await setDoc(doc(db,"publicProfiles",publicId),{uid,publicId,name,username:name,mgId,updatedAt:serverTimestamp()});
     }
   }catch(e){ $("authError").textContent=firebaseError(e); }
 };
@@ -325,27 +335,35 @@ async function loadProfile(){
   const ref=doc(db,"users",user.uid);
   let snap=await getDoc(ref);
   if(!snap.exists()){
-    const mgId="@"+(user.email||"user").split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()+user.uid.slice(0,4);
-    await setDoc(ref,{uid:user.uid,email:user.email,name:user.displayName||"Пользователь",mgId,createdAt:serverTimestamp()},{merge:true});
+    const publicId=makePublicId(user.uid);
+    const name=user.displayName||"Пользователь";
+    await setDoc(ref,{uid:user.uid,email:user.email||"",name,username:name,publicId,mgId:"@"+publicId,createdAt:serverTimestamp()},{merge:true});
     snap=await getDoc(ref);
   }
-  profile=snap.data();
-  await setDoc(doc(db,"publicProfiles",user.uid),{
-    uid:user.uid,
-    name:profile.name||user.displayName||"Пользователь",
-    mgId:profile.mgId,
-    updatedAt:serverTimestamp()
-  },{merge:true});
+  const old=snap.data()||{};
+  // Совместимость со старыми аккаунтами: publicId/username -> mgId/name.
+  const publicId=String(old.publicId||String(old.mgId||"").replace(/^@/,"")||makePublicId(user.uid));
+  const name=old.name||old.username||user.displayName||"Пользователь";
+  const mgId=asMgId(old.mgId||publicId);
+  profile={...old,uid:user.uid,publicId,name,username:name,mgId};
+  await setDoc(ref,{uid:user.uid,email:old.email||user.email||"",publicId,name,username:name,mgId},{merge:true});
 
-  // Перенос старого списка друзей в отдельную защищённую подколлекцию.
-  if(Array.isArray(profile.friends) && profile.friends.length){
-    for(const friendUid of profile.friends){
+  // Существующие публичные профили уже имеют ID документа publicId.
+  const publicRef=doc(db,"publicProfiles",publicId);
+  const publicSnap=await getDoc(publicRef);
+  if(!publicSnap.exists()){
+    await setDoc(publicRef,{uid:user.uid,publicId,name,username:name,mgId,updatedAt:serverTimestamp()});
+  }
+
+  if(Array.isArray(old.friends) && old.friends.length){
+    for(const friendUid of old.friends){
       try{
         const friendSnap=await getDoc(doc(db,"publicProfiles",friendUid));
         if(friendSnap.exists()){
           const f=friendSnap.data();
           await setDoc(doc(db,"users",user.uid,"friends",friendUid),{
-            uid:friendUid,name:f.name||"Пользователь",mgId:f.mgId||"",createdAt:serverTimestamp()
+            uid:friendUid,name:f.name||f.username||"Пользователь",
+            mgId:asMgId(f.mgId||f.publicId),createdAt:serverTimestamp()
           },{merge:true});
         }
       }catch(err){ console.warn("Friend migration:",err); }
@@ -355,7 +373,7 @@ async function loadProfile(){
 }
 function renderProfile(){
   $("profileName").textContent=profile?.name||"Профиль";
-  $("profileId").textContent=profile?.mgId||"@—";
+  $("profileId").textContent=asMgId(profile?.mgId||profile?.publicId);
   $("profileAvatar").textContent=initials(profile?.name);
 }
 $("editProfileBtn").onclick = () => openSheet(`
@@ -371,8 +389,9 @@ document.addEventListener("click",e=>{
 async function saveName(){
   const name=$("nameInput").value.trim(); if(!name || name.length>40) { toast("Имя должно быть от 1 до 40 символов"); return; }
   try{
-    await updateDoc(doc(db,"users",user.uid),{name});
-    await setDoc(doc(db,"publicProfiles",user.uid),{uid:user.uid,name,mgId:profile.mgId,updatedAt:serverTimestamp()},{merge:true});
+    await updateDoc(doc(db,"users",user.uid),{name,username:name});
+    try{ await updateDoc(doc(db,"publicProfiles",profile.publicId),{name,username:name}); }
+    catch(publicErr){ console.warn("Public profile name update:",publicErr); }
     await updateProfile(auth.currentUser,{displayName:name});
     profile.name=name; renderProfile(); closeSheet(); toast("Имя обновлено");
   }catch(e){ toast(firebaseError(e)); }
@@ -386,7 +405,7 @@ function subscribeData(){
     chats=snap.docs.map(d=>({id:d.id,...d.data()})); renderChats();
   },e=>{ console.error("Chats listener:",e); toast(firebaseError(e)); });
   friendsUnsub=onSnapshot(collection(db,"users",user.uid,"friends"),snap=>{
-    friends=snap.docs.map(d=>({id:d.id,...d.data()})); renderFriends(); renderChats();
+    friends=snap.docs.map(d=>{const x=d.data();return {id:d.id,...x,name:x.name||x.username||"Пользователь",mgId:asMgId(x.mgId||x.publicId)};}); renderFriends(); renderChats();
   },e=>{ console.error("Friends listener:",e); toast(firebaseError(e)); });
   foldersUnsub=onSnapshot(collection(db,"users",user.uid,"folders"),snap=>{
     folders=snap.docs.map(d=>({id:d.id,...d.data()})); renderFolders();
@@ -397,9 +416,25 @@ function subscribeData(){
 }
 
 async function findUserByMgId(mgId){
-  const clean=mgId.trim().replace(/^@/,"").toLowerCase();
-  const q=await getDocs(query(collection(db,"publicProfiles"),where("mgId","==","@"+clean),limit(1)));
-  return q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};
+  const clean=String(mgId||"").trim().replace(/^@/,"");
+  if(!clean) return null;
+  const profiles=collection(db,"publicProfiles");
+  const checks=[
+    query(profiles,where("publicId","==",clean.toUpperCase()),limit(1)),
+    query(profiles,where("publicId","==",clean),limit(1)),
+    query(profiles,where("mgId","==","@"+clean),limit(1)),
+    query(profiles,where("mgId","==","@"+clean.toLowerCase()),limit(1))
+  ];
+  for(const q of checks){
+    const result=await getDocs(q);
+    if(!result.empty){
+      const data=result.docs[0].data();
+      return {id:data.uid||result.docs[0].id,...data,
+        name:data.name||data.username||"Пользователь",
+        mgId:asMgId(data.mgId||data.publicId||result.docs[0].id)};
+    }
+  }
+  return null;
 }
 async function openDirectChat(friend){
   const id=[user.uid,friend.id].sort().join("__");
@@ -407,7 +442,7 @@ async function openDirectChat(friend){
   if(!snap.exists()){
     await setDoc(ref,{type:"direct",createdBy:user.uid,members:[user.uid,friend.id],memberIds:[user.uid,friend.id],title:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:""});
   }
-  openChat(id,friend.name,friend.mgId);
+  openChat(id,friend.name||friend.username||"Чат",friend.mgId||asMgId(friend.publicId));
 }
 $("addFriendBtn").onclick = async () => {
   try{
