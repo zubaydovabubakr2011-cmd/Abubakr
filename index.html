@@ -117,6 +117,14 @@ input,textarea{outline:none}
 .empty svg{width:48px;height:48px;margin-bottom:14px;opacity:.5}
 .back{margin-right:2px}
 .hidden{display:none!important}
+
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.profile-cover{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 18px}
+.profile-cover .avatar{width:92px;height:92px;font-size:30px;margin-bottom:12px}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.profile-actions .btn{height:44px}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px}
 </style>
 </head>
 <body>
@@ -170,6 +178,11 @@ input,textarea{outline:none}
           <div class="setting"><div><div class="label">Анимации</div><div class="muted">Плавные переходы интерфейса</div></div><button class="switch" id="animSwitch"></button></div>
           <div class="setting"><div><div class="label">Уведомления</div><div class="muted">Звуковой сигнал новых сообщений</div></div><button class="switch" id="notifSwitch"></button></div>
         </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px">Приватность</div>
+          <div class="setting"><div><div class="label">Показывать статус «В сети»</div><div class="muted">Другие смогут видеть, когда ты онлайн</div></div><button class="switch" id="showOnlineSwitch"></button></div>
+          <div class="setting"><div><div class="label">Показывать время посещения</div><div class="muted">Другие смогут видеть последний визит</div></div><button class="switch" id="showLastSeenSwitch"></button></div>
+        </div>
         <button class="btn ghost" id="logoutBtn">Выйти из аккаунта</button>
       </div>
     </div>
@@ -218,6 +231,8 @@ const fmtChatTime = t => { if(!t) return ""; const d = t.toDate ? t.toDate() : n
 
 let user = null, profile = null, currentChatId = null, chatUnsub = null, chatsUnsub = null, friendsUnsub = null, foldersUnsub = null, chatFoldersUnsub = null;
 let chats = [], friends = [], folders = [], chatFolderMap = {};
+let presenceTimer = null;
+const pendingReadMarks = new Set();
 let prefs = JSON.parse(localStorage.getItem("mg_prefs") || '{"theme":"dark","accent":"#8b5cf6","radius":20,"density":1,"animations":true,"notifications":true}');
 
 function toast(text){ const el=$("toast"); el.textContent=text; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2600); }
@@ -317,7 +332,7 @@ $("googleBtn").onclick = async () => {
     }
   }catch(e){ $("authError").textContent=firebaseError(e); }
 };
-$("logoutBtn").onclick = async () => { await signOut(auth); show("authScreen"); };
+$("logoutBtn").onclick = async () => { await updatePresence(false); await signOut(auth); show("authScreen"); };
 
 onAuthStateChanged(auth, async u => {
   if(!u){ user=null; profile=null; detachAll(); show("authScreen"); return; }
@@ -345,14 +360,16 @@ async function loadProfile(){
   const publicId=String(old.publicId||String(old.mgId||"").replace(/^@/,"")||makePublicId(user.uid));
   const name=old.name||old.username||user.displayName||"Пользователь";
   const mgId=asMgId(old.mgId||publicId);
-  profile={...old,uid:user.uid,publicId,name,username:name,mgId};
-  await setDoc(ref,{uid:user.uid,email:old.email||user.email||"",publicId,name,username:name,mgId},{merge:true});
+  profile={...old,uid:user.uid,publicId,name,username:name,mgId,showOnline:old.showOnline!==false,showLastSeen:old.showLastSeen!==false};
+  await setDoc(ref,{uid:user.uid,email:old.email||user.email||"",publicId,name,username:name,mgId,showOnline:profile.showOnline,showLastSeen:profile.showLastSeen},{merge:true});
 
   // Существующие публичные профили уже имеют ID документа publicId.
   const publicRef=doc(db,"publicProfiles",publicId);
   const publicSnap=await getDoc(publicRef);
   if(!publicSnap.exists()){
-    await setDoc(publicRef,{uid:user.uid,publicId,name,username:name,mgId,updatedAt:serverTimestamp()});
+    await setDoc(publicRef,{uid:user.uid,publicId,name,username:name,mgId,bio:old.bio||"",avatarUrl:old.avatarUrl||"",showOnline:profile.showOnline,showLastSeen:profile.showLastSeen,isOnline:false,updatedAt:serverTimestamp()});
+  }else{
+    await setDoc(publicRef,{uid:user.uid,publicId,name,username:name,mgId,bio:old.bio||"",avatarUrl:old.avatarUrl||"",showOnline:profile.showOnline,showLastSeen:profile.showLastSeen},{merge:true});
   }
 
   if(Array.isArray(old.friends) && old.friends.length){
@@ -371,33 +388,124 @@ async function loadProfile(){
   }
   renderProfile();
 }
+function avatarMarkup(person, large=false){
+  const cls=large?"avatar lg":"avatar";
+  const url=String(person?.avatarUrl||"").trim();
+  return `<div class="${cls}">${url?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:esc(initials(person?.name||person?.username))}</div>`;
+}
 function renderProfile(){
   $("profileName").textContent=profile?.name||"Профиль";
   $("profileId").textContent=asMgId(profile?.mgId||profile?.publicId);
-  $("profileAvatar").textContent=initials(profile?.name);
+  $("profileAvatar").innerHTML=profile?.avatarUrl?`<img src="${esc(profile.avatarUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:esc(initials(profile?.name));
 }
 $("editProfileBtn").onclick = () => openSheet(`
-  <div class="sheet-title">Изменить имя</div>
-  <div class="field"><input id="nameInput" value="${esc(profile?.name||"")}" placeholder="Имя"></div>
-  <button class="btn" id="saveNameBtn">Сохранить</button>
-  <div style="height:8px"></div>
-  <button class="btn ghost" id="closeSheetBtn">Отмена</button>`);
+  <div class="sheet-title">Мой профиль</div>
+  <div class="muted" style="margin-bottom:10px">Аватар — прямая HTTPS-ссылка на изображение</div>
+  <div class="field"><input id="avatarInput" type="url" value="${esc(profile?.avatarUrl||"")}" placeholder="Ссылка на аватар"></div>
+  <div class="field"><input id="nameInput" maxlength="40" value="${esc(profile?.name||"")}" placeholder="Имя"></div>
+  <div class="field" style="height:90px;padding:10px 14px"><textarea id="bioInput" maxlength="160" placeholder="Расскажи о себе" style="width:100%;height:68px;resize:none;background:none;border:0">${esc(profile?.bio||"")}</textarea></div>
+  <button class="btn" id="saveProfileBtn">Сохранить</button>
+  <div style="height:8px"></div><button class="btn ghost" id="closeSheetBtn">Отмена</button>`);
 document.addEventListener("click",e=>{
   if(e.target.id==="closeSheetBtn") closeSheet();
-  if(e.target.id==="saveNameBtn") saveName();
+  if(e.target.id==="saveProfileBtn") saveProfile();
 });
-async function saveName(){
-  const name=$("nameInput").value.trim(); if(!name || name.length>40) { toast("Имя должно быть от 1 до 40 символов"); return; }
+async function saveProfile(){
+  const name=$("nameInput").value.trim(), bio=$("bioInput").value.trim(), avatarUrl=$("avatarInput").value.trim();
+  if(!name || name.length>40){toast("Имя должно быть от 1 до 40 символов");return;}
+  if(bio.length>160){toast("Описание — максимум 160 символов");return;}
+  if(avatarUrl && !/^https:\/\/\S+$/i.test(avatarUrl)){toast("Укажи корректную HTTPS-ссылку на аватар");return;}
   try{
-    await updateDoc(doc(db,"users",user.uid),{name,username:name});
-    try{ await updateDoc(doc(db,"publicProfiles",profile.publicId),{name,username:name}); }
-    catch(publicErr){ console.warn("Public profile name update:",publicErr); }
-    await updateProfile(auth.currentUser,{displayName:name});
-    profile.name=name; renderProfile(); closeSheet(); toast("Имя обновлено");
-  }catch(e){ toast(firebaseError(e)); }
+    const patch={name,username:name,bio,avatarUrl,updatedAt:serverTimestamp()};
+    await updateDoc(doc(db,"users",user.uid),patch);
+    await updateDoc(doc(db,"publicProfiles",profile.publicId),patch);
+    await updateProfile(auth.currentUser,{displayName:name,photoURL:avatarUrl||null});
+    Object.assign(profile,{name,username:name,bio,avatarUrl});
+    renderProfile();closeSheet();toast("Профиль обновлён");renderFriends();
+  }catch(e){toast(firebaseError(e));}
+}
+function formatLastSeen(value){
+  if(!value)return "недавно";
+  const d=value.toDate?value.toDate():new Date(value);
+  return d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+async function openUserProfile(person){
+  if(!person?.id)return;
+  try{
+    let snap;
+    if(person.id===user.uid)snap=await getDoc(doc(db,"publicProfiles",profile.publicId));
+    else if(person.publicId)snap=await getDoc(doc(db,"publicProfiles",person.publicId));
+    else snap={exists:()=>false};
+    let data=snap.exists()?snap.data():person;
+    if(!snap.exists()&&person.id!==user.uid){
+      const byUid=await getDocs(query(collection(db,"publicProfiles"),where("uid","==",person.id),limit(1)));
+      if(!byUid.empty)data=byUid.docs[0].data();
+    }
+    const targetUid=data.uid||person.id;
+    const target={...person,...data,id:targetUid,name:data.name||data.username||person.name||"Пользователь"};
+    const blockedSnap=await getDoc(doc(db,"users",user.uid,"blocked",targetUid));
+    const isSelf=targetUid===user.uid;
+    let status="";
+    const seenAt=target.lastSeen?(target.lastSeen.toDate?target.lastSeen.toDate():new Date(target.lastSeen)):null;
+    const freshPresence=!!seenAt && (Date.now()-seenAt.getTime())<120000;
+    if(target.showOnline!==false&&target.isOnline&&freshPresence)status='<span class="status-dot"></span>В сети';
+    else if(target.showLastSeen!==false)status=`Был(а) ${formatLastSeen(target.lastSeen)}`;
+    openSheet(`
+      <div class="profile-cover">${avatarMarkup(target,true)}
+        <div style="font-size:20px;font-weight:700">${esc(target.name)}</div>
+        <div class="muted">${esc(asMgId(target.mgId||target.publicId))}</div>
+        ${status?`<div class="muted" style="margin-top:7px">${status}</div>`:""}
+      </div>
+      <div class="card"><div style="font-weight:650;margin-bottom:6px">О себе</div><div class="muted">${esc(target.bio||"Пользователь пока ничего не рассказал о себе.")}</div></div>
+      ${!isSelf?`<div class="profile-actions">
+        <button class="btn" id="profileMessageBtn">Написать</button>
+        <button class="btn ghost" id="profileFriendBtn">${friends.some(f=>f.id===targetUid)?"Удалить из друзей":"Добавить в друзья"}</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="profileBlockBtn" style="color:${blockedSnap.exists()?"var(--accent)":"#ff7a85"}">${blockedSnap.exists()?"Разблокировать":"Заблокировать"}</button>`:""}
+      <div style="height:8px"></div><button class="btn ghost" id="closeSheetBtn">Закрыть</button>`);
+    $("profileMessageBtn")?.addEventListener("click",async()=>{
+      closeSheet();
+      if(blockedSnap.exists()){toast("Сначала разблокируй пользователя");return;}
+      await openDirectChat({id:targetUid,name:target.name,mgId:target.mgId||asMgId(target.publicId),publicId:target.publicId});
+    });
+    $("profileFriendBtn")?.addEventListener("click",async()=>{
+      try{
+        const ref=doc(db,"users",user.uid,"friends",targetUid);
+        if(friends.some(f=>f.id===targetUid)){await deleteDoc(ref);toast("Пользователь удалён из друзей");}
+        else{await setDoc(ref,{uid:targetUid,name:target.name,mgId:target.mgId||asMgId(target.publicId),publicId:target.publicId||"",avatarUrl:target.avatarUrl||"",bio:target.bio||"",createdAt:serverTimestamp()});toast("Друг добавлен");}
+        closeSheet();
+      }catch(e){toast(firebaseError(e));}
+    });
+    $("profileBlockBtn")?.addEventListener("click",async()=>{
+      try{
+        const ref=doc(db,"users",user.uid,"blocked",targetUid);
+        if(blockedSnap.exists()){await deleteDoc(ref);toast("Пользователь разблокирован");}
+        else{await setDoc(ref,{uid:targetUid,createdAt:serverTimestamp()});await deleteDoc(doc(db,"users",user.uid,"friends",targetUid)).catch(()=>{});toast("Пользователь заблокирован");}
+        closeSheet();
+      }catch(e){toast(firebaseError(e));}
+    });
+  }catch(e){toast("Не удалось открыть профиль: "+firebaseError(e));}
 }
 
-function detachAll(){ [chatsUnsub,friendsUnsub,foldersUnsub,chatFoldersUnsub,chatUnsub].forEach(u=>u?.()); chatsUnsub=friendsUnsub=foldersUnsub=chatFoldersUnsub=chatUnsub=null; chatFolderMap={}; }
+function detachAll(){
+  [chatsUnsub,friendsUnsub,foldersUnsub,chatFoldersUnsub,chatUnsub].forEach(u=>u?.());
+  chatsUnsub=friendsUnsub=foldersUnsub=chatFoldersUnsub=chatUnsub=null;chatFolderMap={};
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
+}
+async function updatePresence(isOnline){
+  if(!user||!profile?.publicId)return;
+  const data={isOnline,lastSeen:serverTimestamp()};
+  try{await updateDoc(doc(db,"users",user.uid),data);await updateDoc(doc(db,"publicProfiles",profile.publicId),data);}
+  catch(e){console.warn("Presence update:",e);}
+}
+function startPresence(){
+  updatePresence(true);
+  if(presenceTimer)clearInterval(presenceTimer);
+  presenceTimer=setInterval(()=>{if(document.visibilityState==="visible")updatePresence(true);},60000);
+}
+document.addEventListener("visibilitychange",()=>{if(user)updatePresence(document.visibilityState==="visible");});
+window.addEventListener("pagehide",()=>{if(user)updatePresence(false);});
 
 function subscribeData(){
   chatsUnsub?.(); friendsUnsub?.(); foldersUnsub?.();
@@ -437,6 +545,8 @@ async function findUserByMgId(mgId){
   return null;
 }
 async function openDirectChat(friend){
+  const blocked=await getDoc(doc(db,"users",user.uid,"blocked",friend.id));
+  if(blocked.exists()){toast("Этот пользователь у тебя заблокирован");return;}
   const id=[user.uid,friend.id].sort().join("__");
   const ref=doc(db,"chats",id), snap=await getDoc(ref);
   if(!snap.exists()){
@@ -450,7 +560,7 @@ $("addFriendBtn").onclick = async () => {
     const found=await findUserByMgId($("friendSearch").value);
     if(!found){ $("friendError").textContent="Пользователь не найден."; return; }
     if(found.id===user.uid){ $("friendError").textContent="Это ваш собственный ID."; return; }
-    await setDoc(doc(db,"users",user.uid,"friends",found.id),{uid:found.id,name:found.name,mgId:found.mgId,createdAt:serverTimestamp()});
+    await setDoc(doc(db,"users",user.uid,"friends",found.id),{uid:found.id,name:found.name,mgId:found.mgId,publicId:found.publicId||"",avatarUrl:found.avatarUrl||"",bio:found.bio||"",createdAt:serverTimestamp()});
     $("friendSearch").value=""; toast("Друг добавлен");
   }catch(e){ $("friendError").textContent=firebaseError(e); }
 };
@@ -487,7 +597,7 @@ document.addEventListener("click",e=>{
   if(m){ const id=m.dataset.member; groupMembers.has(id)?groupMembers.delete(id):groupMembers.add(id); m.style.opacity=groupMembers.has(id)?".55":"1"; }
   if(e.target.id==="createGroupBtn") createGroup();
   const c=e.target.closest("[data-chat]"); if(c) openChat(c.dataset.chat);
-  const f=e.target.closest("[data-friend]"); if(f) openDirectChat(friends.find(x=>x.id===f.dataset.friend));
+  const f=e.target.closest("[data-friend]"); if(f) openUserProfile(friends.find(x=>x.id===f.dataset.friend));
 });
 async function createGroup(){
   const title=$("groupTitle").value.trim();
@@ -504,23 +614,52 @@ function openChat(id,title,subtitle){
   $("chatAvatar").textContent=initials(title); show("chatScreen"); loadMessages();
 }
 $("chatBack").onclick=()=>{ chatUnsub?.(); chatUnsub=null; currentChatId=null; show("mainScreen"); };
+$("chatAvatar").style.cursor="pointer";$("chatAvatar").onclick=()=>openCurrentChatProfile();
+$("chatTitle").style.cursor="pointer";$("chatTitle").onclick=()=>openCurrentChatProfile();
+async function openCurrentChatProfile(){
+  const c=chats.find(x=>x.id===currentChatId);
+  if(!c||c.type==="group"){toast("Профили участников группы можно открыть из списка друзей");return;}
+  const other=(c.members||[]).find(m=>m!==user.uid);
+  const friend=friends.find(f=>f.id===other);
+  if(friend){await openUserProfile(friend);return;}
+  const result=await getDocs(query(collection(db,"publicProfiles"),where("uid","==",other),limit(1)));
+  if(!result.empty)await openUserProfile({id:other,...result.docs[0].data()});
+}
 function loadMessages(){
   chatUnsub?.();
   chatUnsub=onSnapshot(query(collection(db,"chats",currentChatId,"messages"),orderBy("createdAt","asc")),snap=>{
-    $("messages").innerHTML=snap.docs.map(d=>{
-      const m=d.data(), mine=(m.senderUid||m.senderId)===user.uid;
-      return `<div class="msg ${mine?"me":"them"}" data-msg="${d.id}">${esc(m.text)}<div class="meta">${fmtTime(m.createdAt)}${mine?`<button class="msg-menu" data-msg="${d.id}">•••</button>`:""}</div></div>`;
+    const docs=snap.docs, chat=chats.find(c=>c.id===currentChatId), members=chat?.members||[user.uid];
+    docs.forEach(d=>{
+      const m=d.data(), sender=m.senderUid||m.senderId;
+      if(sender!==user.uid&&!(m.readBy||[]).includes(user.uid)&&!pendingReadMarks.has(d.id)){
+        pendingReadMarks.add(d.id);
+        updateDoc(doc(db,"chats",currentChatId,"messages",d.id),{readBy:arrayUnion(user.uid)})
+          .catch(e=>console.warn("Read receipt:",e)).finally(()=>pendingReadMarks.delete(d.id));
+      }
+    });
+    $("messages").innerHTML=docs.map(d=>{
+      const m=d.data(),sender=m.senderUid||m.senderId,mine=sender===user.uid;
+      const others=members.filter(x=>x!==user.uid);
+      const read=others.length>0&&others.every(uid=>(m.readBy||[]).includes(uid));
+      const ticks=mine?`<span title="${read?"Прочитано":"Отправлено"}">${read?"✓✓":"✓"}</span>`:"";
+      return `<div class="msg ${mine?"me":"them"}" data-msg="${d.id}">${esc(m.text)}<div class="meta">${m.edited?"изменено · ":""}${fmtTime(m.createdAt)} ${ticks}${mine?`<button class="msg-menu" data-msg="${d.id}">•••</button>`:""}</div></div>`;
     }).join("");
     $("messages").scrollTop=$("messages").scrollHeight;
-  },e=>{ console.error("Messages listener:",e); toast(firebaseError(e)); });
+  },e=>{console.error("Messages listener:",e);toast(firebaseError(e));});
 }
 $("sendBtn").onclick=sendMessage;
 $("messageInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendMessage(); }});
 async function sendMessage(){
   const text=$("messageInput").value.trim(); if(!text||!currentChatId) return;
   try{
+    const activeChat=chats.find(c=>c.id===currentChatId);
+    if(activeChat?.type==="direct"){
+      const other=(activeChat.members||[]).find(m=>m!==user.uid);
+      const blocked=await getDoc(doc(db,"users",user.uid,"blocked",other));
+      if(blocked.exists()){toast("Нельзя отправить сообщение: пользователь заблокирован");return;}
+    }
     $("messageInput").value="";
-    await addDoc(collection(db,"chats",currentChatId,"messages"),{text,senderUid:user.uid,createdAt:serverTimestamp(),edited:false});
+    await addDoc(collection(db,"chats",currentChatId,"messages"),{text,senderUid:user.uid,readBy:[user.uid],createdAt:serverTimestamp(),edited:false});
     await updateDoc(doc(db,"chats",currentChatId),{lastMessage:text,updatedAt:serverTimestamp(),lastSenderUid:user.uid});
   }catch(e){ toast(firebaseError(e)); }
 }
@@ -540,7 +679,7 @@ document.addEventListener("click",async e=>{
 function renderFriends(){
   $("friendsList").innerHTML=friends.length?friends.map(f=>`
     <button class="list-item" data-friend="${f.id}">
-      <div class="avatar">${esc(initials(f.name))}</div>
+      ${avatarMarkup(f)}
       <div style="flex:1;min-width:0"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.mgId)}</div></div>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
     </button>`).join(""):`<div class="empty"><div>Добавьте друга по Materialgram ID</div></div>`;
@@ -602,6 +741,16 @@ document.querySelectorAll(".density-chip").forEach(b=>b.onclick=()=>savePrefs({d
 $("radiusRange").addEventListener("input",e=>savePrefs({radius:+e.target.value}));
 $("animSwitch").onclick=()=>savePrefs({animations:!prefs.animations});
 $("notifSwitch").onclick=()=>savePrefs({notifications:!prefs.notifications});
+function applyPrivacySwitches(){
+  $("showOnlineSwitch").classList.toggle("on",profile?.showOnline!==false);
+  $("showLastSeenSwitch").classList.toggle("on",profile?.showLastSeen!==false);
+}
+async function savePrivacy(patch){
+  try{await updateDoc(doc(db,"users",user.uid),patch);await updateDoc(doc(db,"publicProfiles",profile.publicId),patch);Object.assign(profile,patch);applyPrivacySwitches();toast("Настройки приватности сохранены");}
+  catch(e){toast(firebaseError(e));}
+}
+$("showOnlineSwitch").onclick=()=>savePrivacy({showOnline:profile?.showOnline===false});
+$("showLastSeenSwitch").onclick=()=>savePrivacy({showLastSeen:profile?.showLastSeen===false});
 
 applyPrefs();
 </script>
