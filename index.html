@@ -1,300 +1,574 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111016">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Materialgram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#100f15;--panel:#191820;--panel2:#211f29;--line:#302d39;--text:#f4f1fa;--muted:#a6a1b2;--accent:#9b7bff;--accent2:#7654e8;--green:#57d6a0;--danger:#ff7185;--r:20px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29213d 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.wrap{max-width:760px;margin:auto;min-height:100vh;padding-bottom:88px}.top{position:sticky;top:0;z-index:5;padding:18px 18px 12px;background:#100f15eF;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff0b;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#b79dff,#7654e8);display:grid;place-items:center;box-shadow:0 7px 25px #7654e855}.logo svg{width:24px}.brandname{font-size:20px;font-weight:760;letter-spacing:-.5px}.top-actions{display:flex;gap:8px}.iconbtn{width:42px;height:42px;border-radius:15px;background:var(--panel2);display:grid;place-items:center;color:#ddd6f5}.iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.content{padding:20px 16px}.heading{font-size:27px;font-weight:760;letter-spacing:-.8px;margin:2px 0 4px}.subheading{color:var(--muted);margin:0 0 18px}.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px;height:50px;margin:18px 0}.search svg{width:19px;color:var(--muted);flex:none}.search input{width:100%;border:0;outline:0;background:transparent;color:var(--text)}.chips{display:flex;gap:8px;overflow:auto;padding:0 0 8px;scrollbar-width:none}.chip{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px}.chip.active{background:#9b7bff24;border-color:#9b7bff88;color:#d9ceff}.sectionlabel{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);margin:20px 2px 10px;text-transform:uppercase}.chatlist{display:flex;flex-direction:column;gap:5px}.chatrow{display:flex;align-items:center;gap:13px;padding:12px 10px;border-radius:18px;cursor:pointer;transition:.18s;background:transparent}.chatrow:active,.chatrow:hover{background:var(--panel)}.avatar{width:52px;height:52px;flex:none;border-radius:18px;background:linear-gradient(145deg,#4b4264,#292536);display:grid;place-items:center;font-size:17px;font-weight:700;color:#e5dcff;position:relative}.avatar.online:after{content:"";position:absolute;width:11px;height:11px;right:-1px;bottom:0;border:2px solid var(--bg);border-radius:50%;background:var(--green)}.chatinfo{min-width:0;flex:1}.chatline{display:flex;justify-content:space-between;gap:8px;align-items:center}.chatname{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.preview{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.time{font-size:11px;color:var(--muted);white-space:nowrap}.unread{min-width:20px;height:20px;border-radius:10px;background:var(--accent2);display:grid;place-items:center;padding:0 6px;font-size:11px;font-weight:700}.empty{padding:42px 20px;text-align:center;border:1px dashed var(--line);border-radius:20px;color:var(--muted);margin-top:18px}.emptyicon{width:54px;height:54px;border-radius:19px;background:#9b7bff1d;color:#c5b4ff;display:grid;place-items:center;margin:0 auto 12px}.emptyicon svg{width:25px}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#17151ef2;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.navbtn{background:transparent;color:#8f899d;border-radius:15px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px}.navbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.navbtn.active{color:#c6b5ff;background:#9b7bff19}.fab{position:fixed;right:max(20px,calc((100vw - 720px)/2));bottom:98px;width:58px;height:58px;border-radius:20px;background:linear-gradient(145deg,#b49aff,#7955ed);box-shadow:0 12px 30px #7654e866;display:grid;place-items:center;z-index:6}.fab svg{width:25px;stroke:white;fill:none;stroke-width:2}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}.row{display:flex;align-items:center;gap:12px}.row .grow{flex:1;min-width:0}.btn{height:48px;padding:0 18px;border-radius:15px;background:linear-gradient(135deg,#a58aff,#7654e8);font-weight:700;color:white}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn.danger{background:#ff71851b;color:#ff9baa;border:1px solid #ff718544}.btn.full{width:100%}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input{height:48px;border-radius:14px;background:#111017;border:1px solid var(--line);padding:0 14px;color:var(--text);outline:none}.field input:focus{border-color:var(--accent)}.auth{min-height:100vh;display:grid;place-items:center;padding:24px}.authbox{width:min(430px,100%);background:#191820;border:1px solid var(--line);border-radius:26px;padding:25px;box-shadow:0 25px 80px #0007}.authbrand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.authbrand h1{font-size:23px;margin:0}.authbrand p{margin:2px 0 0;color:var(--muted);font-size:13px}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#111017;border-radius:14px;margin:18px 0}.tab{padding:10px;border-radius:11px;background:transparent;color:var(--muted)}.tab.active{background:#302842;color:#e4d9ff}.error{background:#ff71851a;color:#ff9eaa;border:1px solid #ff718544;padding:11px 13px;border-radius:13px;font-size:13px;margin:12px 0}.success{background:#57d6a01a;color:#8be7bf;border:1px solid #57d6a044;padding:11px 13px;border-radius:13px;font-size:13px;margin:12px 0}
-.chatview{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;max-width:760px;margin:auto}.chathead{height:72px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#17151ef2;border-bottom:1px solid var(--line)}.chathead .avatar{width:44px;height:44px;border-radius:15px}.chatheadinfo{flex:1;min-width:0}.chatheadinfo strong{display:block}.messages{flex:1;overflow:auto;padding:18px 14px 12px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(ellipse at 50% 0,#211b30 0,transparent 60%)}.bubble{max-width:82%;padding:10px 13px;border-radius:17px;background:#24222d;align-self:flex-start;border:1px solid #ffffff08;word-break:break-word}.bubble.mine{align-self:flex-end;background:linear-gradient(145deg,#6e50c8,#5740a7);border-color:#a88cff33}.bubble small{display:block;text-align:right;font-size:10px;opacity:.65;margin-top:4px}.composer{display:flex;gap:9px;padding:11px 12px calc(11px + env(safe-area-inset-bottom));background:#17151e;border-top:1px solid var(--line)}.composer input{flex:1;min-width:0;background:#24222d;border:1px solid var(--line);border-radius:17px;padding:0 15px;color:white;outline:none}.send{width:48px;height:48px;border-radius:16px;background:var(--accent2);display:grid;place-items:center}.send svg{width:21px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#302b3b;border:1px solid #514762;border-radius:14px;padding:11px 16px;z-index:30;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}.profileid{font-size:12px;color:#c5b4ff;background:#9b7bff19;border:1px solid #9b7bff44;border-radius:9px;padding:5px 9px;display:inline-block;letter-spacing:1px}.listitem{padding:13px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.smallbtn{background:#302842;color:#d8cbff;border:1px solid #58477e;border-radius:11px;padding:8px 12px;font-size:12px}.modalback{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:end center;padding:14px}.modal{width:min(520px,100%);background:#1b1922;border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:12px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modal h3{margin:0;font-size:19px}.mutedline{height:1px;background:var(--line);margin:12px 0}
-.composer-tools{display:flex;gap:6px;align-items:center}.toolbtn{width:44px;height:48px;border-radius:15px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:20px;display:grid;place-items:center;flex:none}.sticker-panel{padding:12px;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.sticker-choice{height:48px;border-radius:13px;background:var(--panel2);font-size:27px}.bubble.photo{padding:5px;max-width:78%}.bubble.photo img{display:block;width:100%;max-width:260px;max-height:300px;object-fit:cover;border-radius:13px}.bubble.sticker{background:transparent;border:0;padding:2px;font-size:54px;line-height:1}.bubble.sticker small{font-size:10px;color:var(--muted)}
-@media(min-width:700px){.chatview{left:50%;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-
-/* Appearance customization */
-:root[data-theme="midnight"]{--bg:#08090d;--panel:#11131a;--panel2:#191c25;--line:#282d39;--text:#f4f6fb;--muted:#9ba4b5}
-:root[data-theme="light"]{color-scheme:light;--bg:#f3f4f8;--panel:#ffffff;--panel2:#eceef4;--line:#dfe2eb;--text:#202331;--muted:#687084}
-:root[data-theme="light"] body{background:linear-gradient(180deg,#e9e9ff 0,var(--bg) 260px);color:var(--text)}
-:root[data-theme="light"] .top,:root[data-theme="light"] .bottom,:root[data-theme="light"] .chathead,:root[data-theme="light"] .composer{background:#ffffffed;border-color:var(--line)}
-:root[data-theme="light"] .iconbtn,:root[data-theme="light"] .panel,:root[data-theme="light"] .search,:root[data-theme="light"] .chip,:root[data-theme="light"] .field input{background:var(--panel);color:var(--text);border-color:var(--line)}
-:root[data-theme="light"] .chatrow:hover,:root[data-theme="light"] .chatrow:active{background:#e8e9f1}
-:root[data-theme="light"] .composer input{background:#f0f1f6;color:var(--text);border-color:var(--line)}
-:root[data-theme="light"] .bubble:not(.mine){background:#ffffff;color:#202331;border-color:#e0e2e9}
-:root[data-theme="light"] .authbox{background:#fff;color:var(--text);border-color:var(--line)}
-:root[data-theme="light"] .tabs{background:#eff0f5}
-:root[data-theme="light"] .tab.active{background:#e1dcf7;color:#49368c}
-:root[data-theme="light"] .modal{background:#fff;color:var(--text);border-color:var(--line)}
-:root[data-theme="light"] .field input{background:#f7f7fa}
-:root[data-theme="light"] .navbtn{color:#70778a}
-:root[data-theme="light"] .navbtn.active{color:var(--accent2);background:color-mix(in srgb,var(--accent) 15%,transparent)}
-:root[data-theme="light"] .chip.active{color:var(--accent2);background:color-mix(in srgb,var(--accent) 16%,white);border-color:var(--accent)}
-.appearance-title{font-weight:700;margin-bottom:10px}
-.appearance-options{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px}
-.theme-option{padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--text);font-size:13px}
-.theme-option.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
-.swatches{display:flex;gap:11px;flex-wrap:wrap;margin:12px 0 16px}
-.swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);outline:1px solid var(--line);padding:0}
-.swatch.active{outline:2px solid var(--accent);outline-offset:3px}
-
+:root{
+  --bg:#0f1115; --surface:#171a21; --surface-2:#1e222b; --surface-3:#262b36;
+  --text:#e9edf5; --muted:#9aa3b2; --border:#2a303c;
+  --accent:#8b5cf6; --accent-soft:rgba(139,92,246,.16);
+  --radius:20px; --density:1; --anim:1;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="midnight"]{
+  --bg:#05060a; --surface:#0d1017; --surface-2:#121722; --surface-3:#1a2130;
+  --text:#e6ebf7; --muted:#8792a6; --border:#1e2635;
+}
+[data-theme="light"]{
+  --bg:#f3f4f8; --surface:#ffffff; --surface-2:#f4f5f9; --surface-3:#e9ebf2;
+  --text:#171a21; --muted:#5f6774; --border:#dfe2ea;
+  --accent-soft:rgba(139,92,246,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+input,textarea{outline:none}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(18px);transition:opacity .22s ease,transform .22s ease}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+/* Tabs: show only the selected section inside the main screen. */
+.tab{display:none;flex-direction:column;min-height:0;height:100%}
+.tab.active{display:flex}
+[data-anim="0"] *{transition:none!important;animation:none!important}
+.topbar{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 12px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--surface),transparent)}
+.topbar h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px;flex:1}
+.icon-btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--muted);background:var(--surface-2);transition:.2s}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn svg{width:21px;height:21px}
+.content{flex:1;overflow-y:auto;padding:6px 16px 108px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:calc(15px * var(--density));margin-bottom:12px}
+.field{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:0 14px;height:52px;margin-bottom:10px}
+.field input{flex:1;background:none;border:0;height:100%;font-size:15px}
+.field input::placeholder{color:var(--muted)}
+.btn{width:100%;height:52px;border-radius:16px;background:var(--accent);color:#fff;font-weight:650;font-size:15px;display:grid;place-items:center;transition:.2s;box-shadow:0 10px 24px -12px var(--accent)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--surface-2);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn.small{width:auto;height:40px;padding:0 16px;font-size:14px;border-radius:13px}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.error{color:#ff7a85;font-size:13px;margin:2px 0 10px;min-height:18px}
+.row{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+.avatar.lg{width:76px;height:76px;font-size:24px}
+.list-item{display:flex;align-items:center;gap:12px;padding:calc(10px * var(--density)) 4px;border-radius:16px;transition:.15s;width:100%;text-align:left}
+.list-item:active{background:var(--surface-2)}
+.list-item .name{font-weight:600;font-size:15px}
+.list-item .sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.list-item .right{margin-left:auto;text-align:right}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.time{font-size:11px;color:var(--muted)}
+.divider{height:1px;background:var(--border);margin:6px 0}
+.navbar{position:absolute;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:8px 10px calc(8px + var(--safe-b))}
+.nav-btn{flex:1;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;transition:.2s}
+.nav-btn svg{width:23px;height:23px}
+.nav-btn.active{color:var(--accent);background:var(--accent-soft)}
+.nav-btn:active{transform:scale(.95)}
+.fab{position:absolute;right:18px;bottom:calc(84px + var(--safe-b));width:58px;height:58px;border-radius:20px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 16px 30px -12px var(--accent);z-index:5;transition:.2s}
+.fab:active{transform:scale(.94)}
+.fab svg{width:26px;height:26px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
+.sheet.open{display:flex}
+.sheet-card{width:100%;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 18px calc(24px + var(--safe-b));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet-title{font-size:18px;font-weight:700;margin:10px 0 16px}
+.chat-head{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.messages{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.4;word-break:break-word;position:relative}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:7px}
+.msg.them{align-self:flex-start;background:var(--surface-2);border-bottom-left-radius:7px}
+.msg .meta{font-size:10px;opacity:.7;margin-top:3px;display:flex;gap:8px;justify-content:flex-end}
+.msg .actions{position:absolute;top:-32px;right:0;display:none;gap:4px;background:var(--surface-3);border:1px solid var(--border);border-radius:12px;padding:4px}
+.msg.selected .actions{display:flex}
+.msg .actions button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.msg .actions svg{width:16px;height:16px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(12px + var(--safe-b));background:var(--surface);border-top:1px solid var(--border)}
+.composer textarea{flex:1;resize:none;background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:13px 16px;max-height:110px;font-size:15px;line-height:1.35}
+.send{width:48px;height:48px;border-radius:16px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.send svg{width:21px;height:21px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(13px * var(--density)) 2px}
+.setting .label{font-weight:600;font-size:15px}
+.switch{width:52px;height:30px;border-radius:15px;background:var(--surface-3);position:relative;transition:.2s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:25px}
+.chip{padding:9px 15px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted)}
+.chip.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:14px;border:2px solid transparent}
+.swatch.active{border-color:var(--text)}
+.auth{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:26px 22px calc(30px + var(--safe-b))}
+.logo{width:72px;height:72px;border-radius:24px;background:var(--accent);display:grid;place-items:center;margin-bottom:22px;box-shadow:0 18px 40px -18px var(--accent)}
+.logo svg{width:38px;height:38px;color:#fff}
+.auth h2{margin:0 0 6px;font-size:30px;letter-spacing:-.8px}
+.toast{position:absolute;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,20px);background:var(--surface-3);border:1px solid var(--border);color:var(--text);padding:11px 18px;border-radius:16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty svg{width:48px;height:48px;margin-bottom:14px;opacity:.5}
+.back{margin-right:2px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div id="authScreen" class="auth">
- <div class="authbox">
-  <div class="authbrand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5a2.5 2.5 0 0 1-1-2z"/><path d="M8 9h8M8 13h5"/></svg></div><div><h1>Materialgram</h1><p>Твои разговоры. Твоё пространство.</p></div></div>
-  <div class="tabs"><button class="tab active" id="loginTab">Войти</button><button class="tab" id="registerTab">Регистрация</button></div>
-  <form id="authForm">
-   <div class="field" id="nameField" style="display:none"><label>Имя пользователя</label><input id="nameInput" autocomplete="name" placeholder="Например, Alex"></div>
-   <div class="field"><label>Электронная почта</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-   <div class="field"><label>Пароль</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Не менее 6 символов" required minlength="6"></div>
-   <div id="authMessage"></div>
-   <button class="btn full" id="authSubmit" type="submit">Войти</button>
-  </form>
-  <div style="text-align:center;margin:15px 0;color:var(--muted);font-size:12px">или</div>
-  <button class="btn secondary full" id="googleBtn">Продолжить с Google</button>
-  <p class="tiny" style="text-align:center;margin:16px 0 0">Для работы укажи свой Firebase Config в этом файле.</p>
- </div>
-</div>
-<div id="app" class="wrap hidden">
- <header class="top">
-  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5a2.5 2.5 0 0 1-1-2z"/><path d="M8 9h8M8 13h5"/></svg></div><div class="brandname">Materialgram</div></div>
-  <div class="top-actions"><button class="iconbtn" id="searchFocus" aria-label="Поиск"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button><button class="iconbtn" id="profileTop" aria-label="Профиль"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2"/></svg></button></div>
- </header>
- <main class="content" id="mainContent"></main>
- <button class="fab" id="fab" aria-label="Создать чат"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
- <nav class="bottom"><div class="nav">
-  <button class="navbtn active" data-page="chats"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5a2.5 2.5 0 0 1-1-2z"/></svg>Чаты</button>
-  <button class="navbtn" data-page="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.6-3 2.7-4.7 6.2-4.7s5.6 1.7 6.2 4.7M16 5.2a3.1 3.1 0 0 1 0 5.9M17 15.5c2.4.4 3.8 1.9 4.2 4.5"/></svg>Друзья</button>
-  <button class="navbtn" data-page="folders"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Папки</button>
-  <button class="navbtn" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2.1-2 2-2.1-1.2-.2-.1a7.8 7.8 0 0 1-2 .8l-.6 2.3h-2.8l-.6-2.3a7.8 7.8 0 0 1-2-.8l-.2.1-2.1 1.2-2-2 1.2-2.1.1-.2a7.8 7.8 0 0 1-.8-2L2.5 12v-2.8l2.3-.6a7.8 7.8 0 0 1 .8-2l-.1-.2-1.2-2.1 2-2 2.1 1.2.2.1a7.8 7.8 0 0 1 2-.8l.6-2.3H14l.6 2.3a7.8 7.8 0 0 1 2 .8l.2-.1 2.1-1.2 2 2-1.2 2.1-.1.2a7.8 7.8 0 0 1 .8 2l2.3.6V12l-2.3.6a7.8 7.8 0 0 1-.8 2z" transform="translate(0 1) scale(.92)"/></svg>Настройки</button>
- </div></nav>
-</div>
-<div id="chatView" class="chatview hidden">
- <div class="chathead"><button class="iconbtn" id="backChat"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="avatar" id="chatAvatar">M</div><div class="chatheadinfo"><strong id="chatTitle">Чат</strong><span class="tiny" id="chatSub">Materialgram</span></div><button class="iconbtn" id="chatMore"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
- <div class="messages" id="messages"></div>
- <div id="stickerPanel" class="sticker-panel hidden"></div>
- <form class="composer" id="messageForm"><div class="composer-tools"><button class="toolbtn" type="button" id="photoBtn" aria-label="Отправить фото">＋</button><button class="toolbtn" type="button" id="stickerBtn" aria-label="Стикеры">☺</button></div><input id="photoInput" type="file" accept="image/*" class="hidden"><input id="messageInput" placeholder="Сообщение..." autocomplete="off" maxlength="4000"><button class="send" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8zM7 12h14"/></svg></button></form>
-</div>
-<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+<div class="app" id="app">
+  <section class="screen active" id="authScreen">
+    <div class="auth">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
+      <h2>Materialgram</h2>
+      <p class="muted">Приватные сообщения в тёмном премиальном интерфейсе.</p>
+      <div style="height:26px"></div>
+      <div class="field"><input id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
+      <div class="field"><input id="authPass" type="password" placeholder="Пароль" autocomplete="current-password"></div>
+      <div class="error" id="authError"></div>
+      <button class="btn" id="loginBtn">Войти</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="registerBtn">Создать аккаунт</button>
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="googleBtn"><span class="row" style="justify-content:center;gap:10px"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23 12.2c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.7-2.9c-1 .7-2.3 1.1-3.6 1.1-2.8 0-5.2-1.9-6-4.5H2.2v3A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M6 13.9a6.6 6.6 0 0 1 0-4.3v-3H2.2a11 11 0 0 0 0 10.3L6 13.9Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.1 1.6l3.2-3.2A11 11 0 0 0 2.2 6.6L6 9.6c.8-2.6 3.2-4.2 6-4.2Z"/></svg>Продолжить с Google</span></button>
+    </div>
+  </section>
 
-// ВСТАВЬ СЮДА СВОЙ Firebase Config из Firebase Console → Настройки проекта → Materialgram Web.
-const firebaseConfig = {
+  <section class="screen" id="mainScreen">
+    <div id="tabChats" class="tab active">
+      <div class="topbar"><h1>Чаты</h1><button class="icon-btn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 2.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 8 2.6h.1A1.7 1.7 0 0 0 10 1V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg></button></div>
+      <div class="content"><div class="field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chatSearch" placeholder="Поиск чатов"></div><div id="chatsList"></div></div>
+      <button class="fab" id="newChatBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="tabFriends" class="tab">
+      <div class="topbar"><h1>Друзья</h1></div>
+      <div class="content"><div class="card"><div class="field"><input id="friendSearch" placeholder="Materialgram ID, например @user"></div><div class="error" id="friendError"></div><button class="btn" id="addFriendBtn">Найти и добавить</button></div><div id="friendsList"></div></div>
+    </div>
+    <div id="tabFolders" class="tab">
+      <div class="topbar"><h1>Папки</h1><button class="icon-btn" id="newFolderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="content" id="foldersList"></div>
+    </div>
+    <div id="tabSettings" class="tab">
+      <div class="topbar"><h1>Настройки</h1></div>
+      <div class="content">
+        <div class="card"><div class="row"><div class="avatar lg" id="profileAvatar">M</div><div style="flex:1;min-width:0"><div id="profileName" style="font-weight:700;font-size:17px">Профиль</div><div class="muted" id="profileId">@—</div></div><button class="icon-btn" id="editProfileBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div></div>
+        <div class="card">
+          <div class="setting"><div><div class="label">Тема</div><div class="muted">Dark, Midnight или Light</div></div></div>
+          <div class="row" style="gap:8px;margin-bottom:14px"><button class="chip theme-chip" data-theme="dark">Dark</button><button class="chip theme-chip" data-theme="midnight">Midnight</button><button class="chip theme-chip" data-theme="light">Light</button></div>
+          <div class="setting"><div><div class="label">Цвет акцента</div><div class="muted">Влияет на кнопки и сообщения</div></div></div>
+          <div class="swatches" style="margin-bottom:14px"><button class="swatch accent-chip" data-color="#8b5cf6" style="background:#8b5cf6"></button><button class="swatch accent-chip" data-color="#3b82f6" style="background:#3b82f6"></button><button class="swatch accent-chip" data-color="#14b8a6" style="background:#14b8a6"></button><button class="swatch accent-chip" data-color="#22c55e" style="background:#22c55e"></button><button class="swatch accent-chip" data-color="#ec4899" style="background:#ec4899"></button></div>
+          <div class="setting"><div><div class="label">Скругление</div><div class="muted">Радиус интерфейса</div></div><span class="muted" id="radiusValue">20 px</span></div>
+          <input type="range" id="radiusRange" min="4" max="32" value="20" style="width:100%;accent-color:var(--accent)">
+          <div class="divider"></div>
+          <div class="setting"><div><div class="label">Плотность</div><div class="muted">Компактный или обычный интерфейс</div></div></div>
+          <div class="row" style="gap:8px;margin-bottom:8px"><button class="chip density-chip" data-density="0.82">Компактно</button><button class="chip density-chip" data-density="1">Обычно</button></div>
+          <div class="divider"></div>
+          <div class="setting"><div><div class="label">Анимации</div><div class="muted">Плавные переходы интерфейса</div></div><button class="switch" id="animSwitch"></button></div>
+          <div class="setting"><div><div class="label">Уведомления</div><div class="muted">Звуковой сигнал новых сообщений</div></div><button class="switch" id="notifSwitch"></button></div>
+        </div>
+        <button class="btn ghost" id="logoutBtn">Выйти из аккаунта</button>
+      </div>
+    </div>
+    <nav class="navbar">
+      <button class="nav-btn active" data-tab="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Чаты</button>
+      <button class="nav-btn" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Друзья</button>
+      <button class="nav-btn" data-tab="folders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Папки</button>
+      <button class="nav-btn" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>Настройки</button>
+    </nav>
+  </section>
+
+  <section class="screen" id="chatScreen">
+    <div class="chat-head"><button class="icon-btn back" id="chatBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button><div class="avatar" id="chatAvatar">C</div><div style="flex:1;min-width:0"><div id="chatTitle" style="font-weight:700">Чат</div><div class="muted" id="chatSubtitle"></div></div></div>
+    <div class="messages" id="messages"></div>
+    <div class="composer"><textarea id="messageInput" rows="1" placeholder="Сообщение"></textarea><button class="send" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+  </section>
+  <div class="sheet" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, orderBy, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, arrayUnion, arrayRemove, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBoXhJVp9duAKgsEO7FmCaYKWSaNKPo6LY",
   authDomain: "materialgram-g991n.firebaseapp.com",
   projectId: "materialgram-g991n",
   storageBucket: "materialgram-g991n.firebasestorage.app",
   messagingSenderId: "215264073013",
-  appId: "1:215264073013:web:0a5ee3eaafcedd67f6287c"
+  appId: "1:215264073013:web:0a5ee3eaafcedd67f6287c",
+  measurementId: "G-G58SHB655W"
 };
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
 
 const $ = id => document.getElementById(id);
-const state = { user:null, profile:null, page:"chats", chats:[], friends:[], currentChat:null, unsubs:[], chatUnsub:null, messagesUnsub:null, filter:"Все", authMode:"login" };
-let app, auth, db, storage, chatCache = new Map();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const initials = n => (n || "M").trim().split(/\s+/).slice(0,2).map(w => w[0]?.toUpperCase() || "").join("") || "M";
+const fmtTime = t => { if(!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}); };
+const fmtChatTime = t => { if(!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); const today = new Date(); return d.toDateString() === today.toDateString() ? fmtTime(t) : d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"}); };
 
-function toast(message){ $("toast").textContent=message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2800); }
-function showError(el,message){ el.innerHTML=`<div class="error">${escapeHtml(message)}</div>`; }
-function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function initials(name="M"){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"M";}
-function dateLabel(ts){if(!ts)return "";const d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});}
-function safeConfig(){return Object.values(firebaseConfig).every(v=>v && !String(v).startsWith("PASTE_"));}
-function clearSubs(){state.unsubs.forEach(u=>u());state.unsubs=[];if(state.chatUnsub)state.chatUnsub();if(state.messagesUnsub)state.messagesUnsub();state.chatUnsub=state.messagesUnsub=null;}
-function showAuth(){ $("authScreen").classList.remove("hidden");$("app").classList.add("hidden");$("chatView").classList.add("hidden"); }
-function showApp(){ $("authScreen").classList.add("hidden");$("app").classList.remove("hidden"); }
-function setAuthMode(mode){state.authMode=mode;const reg=mode==="register";$("loginTab").classList.toggle("active",!reg);$("registerTab").classList.toggle("active",reg);$("nameField").style.display=reg?"flex":"none";$("authSubmit").textContent=reg?"Создать аккаунт":"Войти";$("authMessage").innerHTML="";}
-$("loginTab").onclick=()=>setAuthMode("login");$("registerTab").onclick=()=>setAuthMode("register");
+let user = null, profile = null, currentChatId = null, chatUnsub = null, chatsUnsub = null, friendsUnsub = null, foldersUnsub = null, chatFoldersUnsub = null;
+let chats = [], friends = [], folders = [], chatFolderMap = {};
+let prefs = JSON.parse(localStorage.getItem("mg_prefs") || '{"theme":"dark","accent":"#8b5cf6","radius":20,"density":1,"animations":true,"notifications":true}');
 
-function makePublicId(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
-async function createProfile(user,name=""){
- const ref=doc(db,"users",user.uid), snap=await getDoc(ref);
- if(!snap.exists()){
-  const username=(name||user.displayName||user.email?.split("@")[0]||"Пользователь").trim().slice(0,32);
-  const publicId=makePublicId();
-  await setDoc(ref,{uid:user.uid,username,publicId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-  await setDoc(doc(db,"publicProfiles",publicId),{uid:user.uid,username,publicId,createdAt:serverTimestamp()});
- }
- const latest=await getDoc(ref);state.profile=latest.data();
+function toast(text){ const el=$("toast"); el.textContent=text; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2600); }
+function applyPrefs(){
+  document.documentElement.dataset.theme = prefs.theme;
+  const r=document.documentElement.style;
+  r.setProperty("--accent",prefs.accent);
+  r.setProperty("--accent-soft",prefs.accent+"26");
+  r.setProperty("--radius",prefs.radius+"px");
+  r.setProperty("--density",prefs.density);
+  r.setProperty("--anim",prefs.animations?"1":"0");
+  document.body.dataset.anim = prefs.animations?"1":"0";
+  document.querySelectorAll(".theme-chip").forEach(b=>b.classList.toggle("active",b.dataset.theme===prefs.theme));
+  document.querySelectorAll(".accent-chip").forEach(b=>b.classList.toggle("active",b.dataset.color===prefs.accent));
+  document.querySelectorAll(".density-chip").forEach(b=>b.classList.toggle("active",+b.dataset.density===prefs.density));
+  $("radiusRange").value=prefs.radius; $("radiusValue").textContent=prefs.radius+" px";
+  $("animSwitch").classList.toggle("on",prefs.animations);
+  $("notifSwitch").classList.toggle("on",prefs.notifications);
+  localStorage.setItem("mg_prefs",JSON.stringify(prefs));
 }
-async function authSubmit(e){
- e.preventDefault();$("authMessage").innerHTML="";
- if(!safeConfig()){showError($("authMessage"),"Сначала вставь Firebase Config в код сайта. Сейчас приложение ещё не подключено к твоему проекту.");return;}
- const email=$("emailInput").value.trim(),password=$("passwordInput").value,name=$("nameInput").value.trim();
- try{
-  $("authSubmit").disabled=true;$("authSubmit").textContent="Подождите...";
-  if(state.authMode==="register"){
-   const cred=await createUserWithEmailAndPassword(auth,email,password);
-   if(name) await updateProfile(cred.user,{displayName:name});
-   await createProfile(cred.user,name);
-  }else{
-   const cred=await signInWithEmailAndPassword(auth,email,password);
-   await createProfile(cred.user);
-  }
- }catch(err){showError($("authMessage"),friendlyError(err));}
- finally{$("authSubmit").disabled=false;$("authSubmit").textContent=state.authMode==="register"?"Создать аккаунт":"Войти";}
-}
-$("authForm").addEventListener("submit",authSubmit);
-function friendlyError(err){const map={"auth/email-already-in-use":"Эта почта уже зарегистрирована.","auth/invalid-email":"Проверь адрес электронной почты.","auth/weak-password":"Пароль слишком простой.","auth/invalid-credential":"Неверная почта или пароль.","auth/user-not-found":"Аккаунт не найден.","auth/wrong-password":"Неверный пароль.","auth/popup-blocked":"Браузер заблокировал окно Google. Разреши всплывающие окна или используй вход по почте.","auth/unauthorized-domain":"Добавь домен сайта в Firebase → Authentication → Settings → Authorized domains.","permission-denied":"Firebase отклонил действие. Проверь правила Firestore.","auth/network-request-failed":"Нет соединения с интернетом."};return map[err.code]||err.message||"Неизвестная ошибка.";}
-$("googleBtn").onclick=async()=>{if(!safeConfig()){toast("Сначала вставь Firebase Config.");return;}try{const p=new GoogleAuthProvider();const cred=await signInWithPopup(auth,p);await createProfile(cred.user);}catch(e){toast(friendlyError(e));}};
-function initFirebase(){
- if(!safeConfig()){showAuth();$("authMessage").innerHTML='<div class="error">Firebase пока не подключён. Вставь настройки своего веб-приложения в объект <b>firebaseConfig</b> в коде.</div>';return;}
- try{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app);onAuthStateChanged(auth,async user=>{clearSubs();if(user){state.user=user;try{await createProfile(user);showApp();startApp();}catch(e){showApp();$("mainContent").innerHTML=`<div class="error">Не удалось загрузить профиль: ${escapeHtml(friendlyError(e))}</div>`;}}else{state.user=null;state.profile=null;showAuth();}});}catch(e){showAuth();showError($("authMessage"),friendlyError(e));}
-}
-function startApp(){listenChats();renderPage("chats");}
-function listenChats(){
- const q=query(collection(db,"chats"),where("members","array-contains",state.user.uid),orderBy("updatedAt","desc"),limit(100));
- const unsub=onSnapshot(q,snap=>{state.chats=snap.docs.map(d=>({id:d.id,...d.data()}));renderPage(state.page);},err=>toast("Не удалось загрузить чаты: "+friendlyError(err)));
- state.unsubs.push(unsub);
-}
-function listenFriends(){
- const ref=collection(db,"users",state.user.uid,"friends");
- const unsub=onSnapshot(ref,async snap=>{const arr=[];for(const d of snap.docs){try{const p=await getDoc(doc(db,"users",d.id));if(p.exists())arr.push({uid:d.id,...p.data()});}catch{}}state.friends=arr;renderPage("friends");},err=>toast(friendlyError(err)));
- state.unsubs.push(unsub);
-}
-function otherMember(chat){return (chat.members||[]).find(x=>x!==state.user.uid);}
-function chatName(chat){if(chat.type==="group")return chat.title||"Группа";const other=otherMember(chat);const f=state.friends.find(x=>x.uid===other);return f?.username||chat.memberNames?.[other]||"Личный чат";}
+function savePrefs(patch){ Object.assign(prefs,patch); applyPrefs(); }
+function show(screen){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(screen).classList.add("active"); }
+function openSheet(html){ $("sheetCard").innerHTML=html; $("sheet").classList.add("open"); }
+function closeSheet(){ $("sheet").classList.remove("open"); }
+$("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet(); });
 
-function getAppearance(){
- const defaults={theme:"dark",accent:"#9b7bff",accentDark:"#7654e8"};
- try{return {...defaults,...JSON.parse(localStorage.getItem("materialgramAppearance")||"{}")}catch{return defaults;}
+function firebaseError(e){
+  const map={
+    "auth/invalid-email":"Некорректный email.",
+    "auth/user-not-found":"Аккаунт с таким email не найден.",
+    "auth/wrong-password":"Неверный пароль.",
+    "auth/invalid-credential":"Неверный email или пароль.",
+    "auth/email-already-in-use":"Этот email уже используется.",
+    "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
+    "auth/popup-closed-by-user":"Окно Google закрыто.",
+    "auth/network-request-failed":"Нет соединения. Проверь интернет.",
+    "auth/operation-not-allowed":"В Firebase не включён этот способ входа.",
+    "auth/too-many-requests":"Слишком много попыток. Попробуй позже."
+  };
+  return map[e?.code] || e?.message || "Произошла ошибка.";
 }
-function applyAppearance(){
- const a=getAppearance();document.documentElement.dataset.theme=a.theme;
- document.documentElement.style.setProperty("--accent",a.accent);
- document.documentElement.style.setProperty("--accent2",a.accentDark);
-}
-function saveAppearance(patch){
- const next={...getAppearance(),...patch};localStorage.setItem("materialgramAppearance",JSON.stringify(next));applyAppearance();
-}
-applyAppearance();
 
-function renderPage(page){
- state.page=page;document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- $("fab").classList.toggle("hidden",page==="settings");
- const root=$("mainContent");
- if(page==="chats"){
-  root.innerHTML=`<div class="heading">Сообщения</div><p class="subheading">Твои разговоры в одном месте</p><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="chatSearch" placeholder="Поиск чатов..."></div><div class="chips">${["Все","Личные","Группы"].map(x=>`<button class="chip ${state.filter===x?"active":""}" data-filter="${x}">${x}</button>`).join("")}</div><div class="sectionlabel">Недавние</div><div class="chatlist" id="chatList"></div>`;
-  root.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;renderPage("chats");});
-  $("chatSearch").oninput=renderChatList;renderChatList();
- }else if(page==="friends"){
-  root.innerHTML=`<div class="heading">Друзья</div><p class="subheading">Находи людей по их Materialgram ID</p><div class="panel"><div class="field"><label>Уникальный ID друга</label><input id="friendId" placeholder="Например, A7K2P9QX" maxlength="8"></div><button class="btn full" id="findFriend">Найти пользователя</button><div id="friendResult"></div></div><div class="sectionlabel">Твои друзья</div><div id="friendList"></div>`;
-  $("findFriend").onclick=findFriend;renderFriendList();if(!state._friendsListening){state._friendsListening=true;listenFriends();}
- }else if(page==="folders"){
-  root.innerHTML=`<div class="heading">Папки</div><p class="subheading">Упорядочи свои переписки</p><div class="empty"><div class="emptyicon">▱</div><b>Папки чатов</b><p>Папки появятся здесь. В первой версии можно начать с личных и групповых чатов.</p></div>`;
- }else if(page==="settings"){
-  const appearance=getAppearance();
-  const accents=[{name:"Фиолетовый",value:"#9b7bff",dark:"#7654e8"},{name:"Синий",value:"#78aaff",dark:"#4779d8"},{name:"Бирюзовый",value:"#62cdbb",dark:"#269b8a"},{name:"Розовый",value:"#f08dbb",dark:"#d45b91"},{name:"Оранжевый",value:"#f2a66d",dark:"#d77b3c"}];
-  root.innerHTML=`<div class="heading">Настройки</div><p class="subheading">Настрой Materialgram под себя</p><div class="panel"><div class="row"><div class="avatar">${initials(state.profile?.username)}</div><div class="grow"><b>${escapeHtml(state.profile?.username||"Пользователь")}</b><div class="tiny">Твой Materialgram ID</div><span class="profileid">${escapeHtml(state.profile?.publicId||"--------")}</span></div><button class="smallbtn" id="copyId">Копировать</button></div></div>
-  <div class="panel"><div class="appearance-title">Тема приложения</div><div class="tiny">Выбери общий вид интерфейса</div><div class="appearance-options"><button class="theme-option ${appearance.theme==="dark"?"active":""}" data-theme-choice="dark">Тёмная</button><button class="theme-option ${appearance.theme==="midnight"?"active":""}" data-theme-choice="midnight">Чёрная</button><button class="theme-option ${appearance.theme==="light"?"active":""}" data-theme-choice="light">Светлая</button></div><div class="appearance-title">Цвет акцента</div><div class="tiny">Цвет кнопок, выделений и значков</div><div class="swatches">${accents.map(a=>`<button class="swatch ${appearance.accent===a.value?"active":""}" data-accent="${a.value}" data-accent-dark="${a.dark}" style="background:${a.value}" aria-label="${a.name}" title="${a.name}"></button>`).join("")}</div><button class="btn secondary full" id="resetAppearance">Сбросить оформление</button></div>
-  <div class="panel"><div class="listitem"><b>Конфиденциальность</b><div class="tiny">Настройки приватности будут расширены в следующих версиях</div></div><div class="listitem"><b>Версия</b><div class="tiny">Materialgram 1.1 · настройки оформления</div></div></div><button class="btn danger full" id="logout">Выйти из аккаунта</button>`;
-  $("copyId").onclick=()=>navigator.clipboard?.writeText(state.profile.publicId).then(()=>toast("ID скопирован")).catch(()=>toast("Не удалось скопировать ID"));
-  root.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{saveAppearance({theme:b.dataset.themeChoice});renderPage("settings");});
-  root.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{saveAppearance({accent:b.dataset.accent,accentDark:b.dataset.accentDark});renderPage("settings");});
-  $("resetAppearance").onclick=()=>{localStorage.removeItem("materialgramAppearance");applyAppearance();renderPage("settings");toast("Оформление сброшено");};
-  $("logout").onclick=async()=>{await signOut(auth);};
- }
-}
-function renderChatList(){
- const list=$("chatList");if(!list)return;const term=($("chatSearch")?.value||"").toLowerCase();
- const filtered=state.chats.filter(c=>(state.filter==="Все"||(state.filter==="Группы"?c.type==="group":c.type!=="group"))&&chatName(c).toLowerCase().includes(term));
- if(!filtered.length){list.innerHTML=`<div class="empty"><div class="emptyicon">⌕</div><b>Пока нет чатов</b><p>Найди друга по ID и начни переписку.</p></div>`;return;}
- list.innerHTML=filtered.map(c=>{const name=chatName(c),last=c.lastMessage||"Начните общение";return `<div class="chatrow" data-chat="${c.id}"><div class="avatar">${escapeHtml(initials(name))}</div><div class="chatinfo"><div class="chatline"><span class="chatname">${escapeHtml(name)}</span><span class="time">${dateLabel(c.updatedAt)}</span></div><div class="chatline"><span class="preview">${escapeHtml(last)}</span></div></div></div>`;}).join("");
- list.querySelectorAll("[data-chat]").forEach(el=>el.onclick=()=>openChat(state.chats.find(c=>c.id===el.dataset.chat)));
-}
-async function findFriend(){
- const id=$("friendId").value.trim().toUpperCase(),out=$("friendResult");out.innerHTML="";
- if(id.length!==8){showError(out,"ID должен состоять из 8 символов.");return;}
- try{const snap=await getDoc(doc(db,"publicProfiles",id));if(!snap.exists()){showError(out,"Пользователь с таким ID не найден.");return;}const p=snap.data();if(p.uid===state.user.uid){showError(out,"Это твой собственный ID.");return;}
- out.innerHTML=`<div class="row" style="margin-top:14px"><div class="avatar">${escapeHtml(initials(p.username))}</div><div class="grow"><b>${escapeHtml(p.username)}</b><div class="tiny">ID: ${escapeHtml(id)}</div></div><button class="smallbtn" id="startFriendChat">Написать</button></div>`;
- $("startFriendChat").onclick=()=>createDirectChat(p);
- }catch(e){showError(out,friendlyError(e));}
-}
-function renderFriendList(){const el=$("friendList");if(!el)return;el.innerHTML=state.friends.length?state.friends.map(f=>`<div class="row listitem"><div class="avatar">${escapeHtml(initials(f.username))}</div><div class="grow"><b>${escapeHtml(f.username)}</b><div class="tiny">${escapeHtml(f.publicId||"")}</div></div></div>`).join(""):`<div class="empty">Список друзей пока пуст.</div>`;}
-async function createDirectChat(p){
- try{
-  const members=[state.user.uid,p.uid].sort();const chatId=members.join("_");const ref=doc(db,"chats",chatId);const snap=await getDoc(ref);
-  if(!snap.exists())await setDoc(ref,{type:"direct",members,memberNames:{[state.user.uid]:state.profile.username,[p.uid]:p.username},createdBy:state.user.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:""});
-  const chatSnap=await getDoc(ref);openChat({id:chatId,...chatSnap.data()});
- }catch(e){toast("Не удалось создать чат: "+friendlyError(e));}
-}
-function openChat(chat){
- if(!chat)return;state.currentChat=chat;$("chatTitle").textContent=chatName(chat);$("chatAvatar").textContent=initials(chatName(chat));$("chatSub").textContent=chat.type==="group"?"Групповой чат":"Личная переписка";$("chatView").classList.remove("hidden");$("messages").innerHTML="";
- if(state.messagesUnsub)state.messagesUnsub();
- const q=query(collection(db,"chats",chat.id,"messages"),orderBy("createdAt","asc"),limit(200));
- state.messagesUnsub=onSnapshot(q,snap=>{const el=$("messages");el.innerHTML=snap.docs.map(d=>{const m=d.data(),mine=m.senderUid===state.user.uid;const cls=m.type==="image"?"photo":m.type==="sticker"?"sticker":"";const body=m.type==="image"?`<img src="${escapeHtml(m.imageUrl||"")}" alt="Фото" loading="lazy">`:m.type==="sticker"?escapeHtml(m.text||"✨"):escapeHtml(m.text||"");return `<div class="bubble ${mine?"mine":""} ${cls}">${body}<small>${dateLabel(m.createdAt)}${mine?" · ✓":""}</small></div>`;}).join("");el.scrollTop=el.scrollHeight;},e=>toast("Ошибка сообщений: "+friendlyError(e)));
-}
-$("backChat").onclick=()=>{$("chatView").classList.add("hidden");state.currentChat=null;};
-async function sendChatItem(data,lastText){const chat=state.currentChat;if(!chat)return;await addDoc(collection(db,"chats",chat.id,"messages"),{...data,senderUid:state.user.uid,createdAt:serverTimestamp()});await updateDoc(doc(db,"chats",chat.id),{lastMessage:lastText,updatedAt:serverTimestamp(),lastSenderUid:state.user.uid});}
-$("messageForm").onsubmit=async e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text||!state.currentChat)return;$("messageInput").value="";try{await sendChatItem({text,type:"text"},text);}catch(err){toast("Не удалось отправить: "+friendlyError(err));$("messageInput").value=text;}};
-const stickerSet=["💜","❤️","😂","🥰","😍","😘","🔥","👍","👎","😭","🎉","👏","😎","🤔","🥺","💯","✨","🫶"];
-$("stickerPanel").innerHTML=stickerSet.map((x,i)=>`<button class="sticker-choice" type="button" data-sticker="${i}">${x}</button>`).join("");
-$("stickerBtn").onclick=()=>$("stickerPanel").classList.toggle("hidden");
-$("stickerPanel").querySelectorAll("[data-sticker]").forEach(b=>b.onclick=async()=>{try{const sticker=stickerSet[Number(b.dataset.sticker)];await sendChatItem({text:sticker,type:"sticker"},"Стикер "+sticker);$("stickerPanel").classList.add("hidden");}catch(e){toast("Не удалось отправить стикер: "+friendlyError(e));}});
-$("photoBtn").onclick=()=>$("photoInput").click();
-$("photoInput").onchange=async e=>{
-  const file=e.target.files?.[0];
-  const chat=state.currentChat;
-  if(!file||!chat)return;
-
-  if(!file.type.startsWith("image/")){
-    toast("Выбери изображение.");
-    e.target.value="";
-    return;
-  }
-
+$("loginBtn").onclick = async () => {
+  const button = $("loginBtn");
   try{
-    toast("Обрабатываю фото...");
-
-    const img=new Image();
-    const objectUrl=URL.createObjectURL(file);
-
-    img.src=objectUrl;
-    await new Promise((resolve,reject)=>{
-      img.onload=resolve;
-      img.onerror=reject;
-    });
-
-    const canvas=document.createElement("canvas");
-    const scale=Math.min(1,1280/Math.max(img.width,img.height));
-    canvas.width=Math.round(img.width*scale);
-    canvas.height=Math.round(img.height*scale);
-
-    canvas.getContext("2d").drawImage(
-      img,0,0,canvas.width,canvas.height
-    );
-
-    URL.revokeObjectURL(objectUrl);
-
-    const imageUrl=canvas.toDataURL("image/jpeg",0.65);
-
-    if(imageUrl.length>850000){
-      toast("Фото слишком большое. Выбери другое.");
+    $("authError").textContent = "";
+    const email = $("authEmail").value.trim();
+    const pass = $("authPass").value;
+    if(!email || !pass){
+      $("authError").textContent = "Введи email и пароль.";
       return;
     }
-
-    await sendChatItem({
-      text:"Фото",
-      type:"image",
-      imageUrl:imageUrl
-    },"📷 Фото");
-
-    toast("Фото отправлено!");
-  }catch(err){
-    toast("Ошибка отправки: "+friendlyError(err));
+    button.disabled = true;
+    button.textContent = "Входим…";
+    await signInWithEmailAndPassword(auth, email, pass);
+  }catch(e){
+    $("authError").textContent = firebaseError(e);
+    console.error("Materialgram login error:", e);
   }finally{
-    e.target.value="";
+    button.disabled = false;
+    button.textContent = "Войти";
   }
 };
-$("fab").onclick=()=>{renderPage("friends");$("friendId")?.focus();};
-$("searchFocus").onclick=()=>{renderPage("chats");setTimeout(()=>$("chatSearch")?.focus(),50);};
-$("profileTop").onclick=()=>renderPage("settings");
-document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>renderPage(b.dataset.page));
-$("chatMore").onclick=()=>toast("Дополнительные настройки чата появятся позже.");
-initFirebase();
+$("registerBtn").onclick = async () => {
+  try{
+    $("authError").textContent="";
+    const email=$("authEmail").value.trim(), pass=$("authPass").value;
+    if(pass.length<6) throw {code:"auth/weak-password"};
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    const uid=cred.user.uid;
+    const mgId="@"+(email.split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()||"user")+uid.slice(0,4);
+    const name=email.split("@")[0]||"Пользователь";
+    await setDoc(doc(db,"users",uid),{uid,email,name,mgId,createdAt:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,"publicProfiles",uid),{uid,name,mgId,updatedAt:serverTimestamp()});
+  }catch(e){ $("authError").textContent=firebaseError(e); }
+};
+$("googleBtn").onclick = async () => {
+  try{
+    $("authError").textContent="";
+    const cred=await signInWithPopup(auth,provider);
+    const uid=cred.user.uid, name=cred.user.displayName||"Пользователь", email=cred.user.email;
+    const ref=doc(db,"users",uid), snap=await getDoc(ref);
+    if(!snap.exists()){
+      const mgId="@"+(email||"user").split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()+uid.slice(0,4);
+      await setDoc(ref,{uid,email,name,mgId,createdAt:serverTimestamp()},{merge:true});
+      await setDoc(doc(db,"publicProfiles",uid),{uid,name,mgId,updatedAt:serverTimestamp()});
+    }
+  }catch(e){ $("authError").textContent=firebaseError(e); }
+};
+$("logoutBtn").onclick = async () => { await signOut(auth); show("authScreen"); };
+
+onAuthStateChanged(auth, async u => {
+  if(!u){ user=null; profile=null; detachAll(); show("authScreen"); return; }
+  user=u; show("mainScreen");
+  try { await loadProfile(); subscribeData(); }
+  catch(e) {
+    console.error("Materialgram startup error:",e);
+    $("authError").textContent="Вход выполнен, но не удалось загрузить профиль: "+firebaseError(e);
+    toast("Не удалось загрузить профиль. Проверьте Firestore Rules.");
+    show("mainScreen");
+  }
+});
+
+async function loadProfile(){
+  const ref=doc(db,"users",user.uid);
+  let snap=await getDoc(ref);
+  if(!snap.exists()){
+    const mgId="@"+(user.email||"user").split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase()+user.uid.slice(0,4);
+    await setDoc(ref,{uid:user.uid,email:user.email,name:user.displayName||"Пользователь",mgId,createdAt:serverTimestamp()},{merge:true});
+    snap=await getDoc(ref);
+  }
+  profile=snap.data();
+  await setDoc(doc(db,"publicProfiles",user.uid),{
+    uid:user.uid,
+    name:profile.name||user.displayName||"Пользователь",
+    mgId:profile.mgId,
+    updatedAt:serverTimestamp()
+  },{merge:true});
+
+  // Перенос старого списка друзей в отдельную защищённую подколлекцию.
+  if(Array.isArray(profile.friends) && profile.friends.length){
+    for(const friendUid of profile.friends){
+      try{
+        const friendSnap=await getDoc(doc(db,"publicProfiles",friendUid));
+        if(friendSnap.exists()){
+          const f=friendSnap.data();
+          await setDoc(doc(db,"users",user.uid,"friends",friendUid),{
+            uid:friendUid,name:f.name||"Пользователь",mgId:f.mgId||"",createdAt:serverTimestamp()
+          },{merge:true});
+        }
+      }catch(err){ console.warn("Friend migration:",err); }
+    }
+  }
+  renderProfile();
+}
+function renderProfile(){
+  $("profileName").textContent=profile?.name||"Профиль";
+  $("profileId").textContent=profile?.mgId||"@—";
+  $("profileAvatar").textContent=initials(profile?.name);
+}
+$("editProfileBtn").onclick = () => openSheet(`
+  <div class="sheet-title">Изменить имя</div>
+  <div class="field"><input id="nameInput" value="${esc(profile?.name||"")}" placeholder="Имя"></div>
+  <button class="btn" id="saveNameBtn">Сохранить</button>
+  <div style="height:8px"></div>
+  <button class="btn ghost" id="closeSheetBtn">Отмена</button>`);
+document.addEventListener("click",e=>{
+  if(e.target.id==="closeSheetBtn") closeSheet();
+  if(e.target.id==="saveNameBtn") saveName();
+});
+async function saveName(){
+  const name=$("nameInput").value.trim(); if(!name || name.length>40) { toast("Имя должно быть от 1 до 40 символов"); return; }
+  try{
+    await updateDoc(doc(db,"users",user.uid),{name});
+    await setDoc(doc(db,"publicProfiles",user.uid),{uid:user.uid,name,mgId:profile.mgId,updatedAt:serverTimestamp()},{merge:true});
+    await updateProfile(auth.currentUser,{displayName:name});
+    profile.name=name; renderProfile(); closeSheet(); toast("Имя обновлено");
+  }catch(e){ toast(firebaseError(e)); }
+}
+
+function detachAll(){ [chatsUnsub,friendsUnsub,foldersUnsub,chatFoldersUnsub,chatUnsub].forEach(u=>u?.()); chatsUnsub=friendsUnsub=foldersUnsub=chatFoldersUnsub=chatUnsub=null; chatFolderMap={}; }
+
+function subscribeData(){
+  chatsUnsub?.(); friendsUnsub?.(); foldersUnsub?.();
+  chatsUnsub=onSnapshot(query(collection(db,"chats"),where("members","array-contains",user.uid),orderBy("updatedAt","desc")),snap=>{
+    chats=snap.docs.map(d=>({id:d.id,...d.data()})); renderChats();
+  },e=>{ console.error("Chats listener:",e); toast(firebaseError(e)); });
+  friendsUnsub=onSnapshot(collection(db,"users",user.uid,"friends"),snap=>{
+    friends=snap.docs.map(d=>({id:d.id,...d.data()})); renderFriends(); renderChats();
+  },e=>{ console.error("Friends listener:",e); toast(firebaseError(e)); });
+  foldersUnsub=onSnapshot(collection(db,"users",user.uid,"folders"),snap=>{
+    folders=snap.docs.map(d=>({id:d.id,...d.data()})); renderFolders();
+  },e=>{ console.error("Folders listener:",e); toast(firebaseError(e)); });
+  chatFoldersUnsub=onSnapshot(collection(db,"users",user.uid,"chatFolders"),snap=>{
+    chatFolderMap={}; snap.docs.forEach(d=>chatFolderMap[d.id]=d.data().folderId); renderFolders();
+  },e=>{ console.error("Chat folders listener:",e); toast(firebaseError(e)); });
+}
+
+async function findUserByMgId(mgId){
+  const clean=mgId.trim().replace(/^@/,"").toLowerCase();
+  const q=await getDocs(query(collection(db,"publicProfiles"),where("mgId","==","@"+clean),limit(1)));
+  return q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};
+}
+async function openDirectChat(friend){
+  const id=[user.uid,friend.id].sort().join("__");
+  const ref=doc(db,"chats",id), snap=await getDoc(ref);
+  if(!snap.exists()){
+    await setDoc(ref,{type:"direct",createdBy:user.uid,members:[user.uid,friend.id],memberIds:[user.uid,friend.id],title:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:""});
+  }
+  openChat(id,friend.name,friend.mgId);
+}
+$("addFriendBtn").onclick = async () => {
+  try{
+    $("friendError").textContent="";
+    const found=await findUserByMgId($("friendSearch").value);
+    if(!found){ $("friendError").textContent="Пользователь не найден."; return; }
+    if(found.id===user.uid){ $("friendError").textContent="Это ваш собственный ID."; return; }
+    await setDoc(doc(db,"users",user.uid,"friends",found.id),{uid:found.id,name:found.name,mgId:found.mgId,createdAt:serverTimestamp()});
+    $("friendSearch").value=""; toast("Друг добавлен");
+  }catch(e){ $("friendError").textContent=firebaseError(e); }
+};
+
+function chatTitle(c){
+  if(c.type==="group") return c.title||"Группа";
+  const other=(c.members||[]).find(m=>m!==user.uid);
+  const f=friends.find(f=>f.id===other);
+  return f?.name||"Личный чат";
+}
+function renderChats(){
+  const q=$("chatSearch").value.toLowerCase();
+  const list=chats.filter(c=>{
+    const title=chatTitle(c).toLowerCase();
+    return title.includes(q)||(c.lastMessage||"").toLowerCase().includes(q);
+  });
+  $("chatsList").innerHTML=list.length?list.map(c=>`
+    <button class="list-item" data-chat="${c.id}">
+      <div class="avatar">${esc(initials(chatTitle(c)))}</div>
+      <div style="flex:1;min-width:0"><div class="name">${esc(chatTitle(c))}</div><div class="sub">${esc(c.lastMessage||"Нет сообщений")}</div></div>
+      <div class="right"><div class="time">${fmtChatTime(c.updatedAt)}</div>${c.unread?.[user.uid]?`<div class="badge">${c.unread[user.uid]}</div>`:""}</div>
+    </button>`).join(""):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><div>Чатов пока нет</div></div>`;
+}
+$("chatSearch").addEventListener("input",renderChats);
+$("newChatBtn").onclick = () => openSheet(`
+  <div class="sheet-title">Новый чат</div>
+  <div class="field"><input id="groupTitle" placeholder="Название группы"></div>
+  <div class="muted" style="margin-bottom:10px">Выберите участников из друзей</div>
+  <div id="groupFriends">${friends.map(f=>`<button class="list-item" data-member="${f.id}"><div class="avatar">${esc(initials(f.name))}</div><div class="name">${esc(f.name)}</div><div class="muted" style="margin-left:auto">${esc(f.mgId)}</div></button>`).join("")||'<div class="muted">Сначала добавьте друзей.</div>'}</div>
+  <div style="height:12px"></div><button class="btn" id="createGroupBtn">Создать группу</button>`);
+let groupMembers=new Set();
+document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-member]");
+  if(m){ const id=m.dataset.member; groupMembers.has(id)?groupMembers.delete(id):groupMembers.add(id); m.style.opacity=groupMembers.has(id)?".55":"1"; }
+  if(e.target.id==="createGroupBtn") createGroup();
+  const c=e.target.closest("[data-chat]"); if(c) openChat(c.dataset.chat);
+  const f=e.target.closest("[data-friend]"); if(f) openDirectChat(friends.find(x=>x.id===f.dataset.friend));
+});
+async function createGroup(){
+  const title=$("groupTitle").value.trim();
+  if(!title||title.length>60||groupMembers.size<1||groupMembers.size>49){ toast("Название до 60 символов; выберите от 1 до 49 друзей"); return; }
+  try{
+    const members=[user.uid,...groupMembers];
+    const ref=await addDoc(collection(db,"chats"),{type:"group",title,createdBy:user.uid,members,memberIds:members,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:"",unread:{}});
+    closeSheet(); openChat(ref.id,title,"Группа");
+  }catch(e){ toast(firebaseError(e)); }
+}
+
+function openChat(id,title,subtitle){
+  currentChatId=id; $("chatTitle").textContent=title; $("chatSubtitle").textContent=subtitle||"";
+  $("chatAvatar").textContent=initials(title); show("chatScreen"); loadMessages();
+}
+$("chatBack").onclick=()=>{ chatUnsub?.(); chatUnsub=null; currentChatId=null; show("mainScreen"); };
+function loadMessages(){
+  chatUnsub?.();
+  chatUnsub=onSnapshot(query(collection(db,"chats",currentChatId,"messages"),orderBy("createdAt","asc")),snap=>{
+    $("messages").innerHTML=snap.docs.map(d=>{
+      const m=d.data(), mine=(m.senderUid||m.senderId)===user.uid;
+      return `<div class="msg ${mine?"me":"them"}" data-msg="${d.id}">${esc(m.text)}<div class="meta">${fmtTime(m.createdAt)}${mine?`<button class="msg-menu" data-msg="${d.id}">•••</button>`:""}</div></div>`;
+    }).join("");
+    $("messages").scrollTop=$("messages").scrollHeight;
+  },e=>{ console.error("Messages listener:",e); toast(firebaseError(e)); });
+}
+$("sendBtn").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendMessage(); }});
+async function sendMessage(){
+  const text=$("messageInput").value.trim(); if(!text||!currentChatId) return;
+  try{
+    $("messageInput").value="";
+    await addDoc(collection(db,"chats",currentChatId,"messages"),{text,senderUid:user.uid,createdAt:serverTimestamp(),edited:false});
+    await updateDoc(doc(db,"chats",currentChatId),{lastMessage:text,updatedAt:serverTimestamp(),lastSenderUid:user.uid});
+  }catch(e){ toast(firebaseError(e)); }
+}
+document.addEventListener("click",async e=>{
+  const menu=e.target.closest(".msg-menu"); if(!menu) return;
+  const id=menu.dataset.msg;
+  openSheet(`<div class="sheet-title">Действия с сообщением</div><button class="btn ghost" id="editMsgBtn" style="margin-bottom:8px">Редактировать</button><button class="btn ghost" id="deleteMsgBtn" style="color:#ff7a85">Удалить</button>`);
+  $("editMsgBtn").onclick=async()=>{
+    closeSheet();
+    const newText=prompt("Изменить сообщение:"); if(!newText?.trim()) return;
+    try { await updateDoc(doc(db,"chats",currentChatId,"messages",id),{text:newText.trim(),edited:true}); }
+    catch(err){ toast(firebaseError(err)); }
+  };
+  $("deleteMsgBtn").onclick=async()=>{ closeSheet(); try { await deleteDoc(doc(db,"chats",currentChatId,"messages",id)); } catch(err){ toast(firebaseError(err)); } };
+});
+
+function renderFriends(){
+  $("friendsList").innerHTML=friends.length?friends.map(f=>`
+    <button class="list-item" data-friend="${f.id}">
+      <div class="avatar">${esc(initials(f.name))}</div>
+      <div style="flex:1;min-width:0"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.mgId)}</div></div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+    </button>`).join(""):`<div class="empty"><div>Добавьте друга по Materialgram ID</div></div>`;
+}
+
+$("newFolderBtn").onclick=()=>openSheet(`<div class="sheet-title">Новая папка</div><div class="field"><input id="folderName" placeholder="Название папки"></div><button class="btn" id="createFolderBtn">Создать</button>`);
+document.addEventListener("click",async e=>{
+  if(e.target.id==="createFolderBtn"){
+    const name=$("folderName").value.trim(); if(!name || name.length>32){ toast("Название папки: от 1 до 32 символов"); return; }
+    await addDoc(collection(db,"users",user.uid,"folders"),{name,createdAt:serverTimestamp()}); closeSheet();
+  }
+  const rename=e.target.closest("[data-rename]");
+  if(rename){
+    const id=rename.dataset.rename, folder=folders.find(f=>f.id===id);
+    openSheet(`<div class="sheet-title">Переименовать папку</div><div class="field"><input id="folderNewName" value="${esc(folder.name)}"></div><button class="btn" id="renameFolderBtn">Сохранить</button>`);
+    $("renameFolderBtn").onclick=async()=>{ const n=$("folderNewName").value.trim(); if(n && n.length<=32){ try { await updateDoc(doc(db,"users",user.uid,"folders",id),{name:n}); } catch(err){ toast(firebaseError(err)); } } else if(n.length>32){ toast("Максимум 32 символа"); } closeSheet(); };
+  }
+  const del=e.target.closest("[data-delete-folder]");
+  if(del){ const id=del.dataset.deleteFolder; await deleteDoc(doc(db,"users",user.uid,"folders",id)); closeSheet(); }
+});
+document.addEventListener("click",async e=>{
+  const move=e.target.closest("[data-move-chat]");
+  if(move){
+    const chatId=move.dataset.moveChat, folderId=move.dataset.folderId||"";
+    if(folderId) await setDoc(doc(db,"users",user.uid,"chatFolders",chatId),{folderId,updatedAt:serverTimestamp()}); else await deleteDoc(doc(db,"users",user.uid,"chatFolders",chatId));
+    closeSheet(); toast("Чат перемещён");
+  }
+});
+function renderFolders(){
+  $("foldersList").innerHTML=folders.map(f=>`
+    <div class="card">
+      <div class="row"><div style="flex:1"><div style="font-weight:700">${esc(f.name)}</div><div class="muted">${chats.filter(c=>chatFolderMap[c.id]===f.id).length} чатов</div></div>
+      <button class="icon-btn" data-rename="${f.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="icon-btn" data-delete-folder="${f.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>
+      <div class="divider"></div>
+      ${chats.filter(c=>chatFolderMap[c.id]===f.id).map(c=>`<div class="row" style="padding:8px 0"><div class="avatar" style="width:36px;height:36px;font-size:13px">${esc(initials(chatTitle(c)))}</div><div style="flex:1">${esc(chatTitle(c))}</div><button class="chip" data-move-chat="${c.id}" data-folder-id="">Убрать</button></div>`).join("")||'<div class="muted">Папка пуста</div>'}
+    </div>`).join("")+`
+    <div class="card"><div style="font-weight:700;margin-bottom:8px">Без папки</div>
+    ${chats.filter(c=>!chatFolderMap[c.id]).map(c=>`<div class="row" style="padding:8px 0"><div class="avatar" style="width:36px;height:36px;font-size:13px">${esc(initials(chatTitle(c)))}</div><div style="flex:1">${esc(chatTitle(c))}</div><select class="chip" data-move-chat="${c.id}" style="background:var(--surface-2)"><option value="">Переместить…</option>${folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></div>`).join("")||'<div class="muted">Нет чатов вне папок</div>'}
+    </div>`;
+}
+document.addEventListener("change",async e=>{
+  const sel=e.target.closest("select[data-move-chat]");
+  if(sel){ const folderId=sel.value; if(folderId) await setDoc(doc(db,"users",user.uid,"chatFolders",sel.dataset.moveChat),{folderId,updatedAt:serverTimestamp()}); else await deleteDoc(doc(db,"users",user.uid,"chatFolders",sel.dataset.moveChat)); toast(folderId?"Чат перемещён":"Чат убран из папки"); }
+});
+
+document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); $("tab"+b.dataset.tab[0].toUpperCase()+b.dataset.tab.slice(1)).classList.add("active");
+});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab==="settings"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tabSettings"));
+});
+document.querySelectorAll(".theme-chip").forEach(b=>b.onclick=()=>savePrefs({theme:b.dataset.theme}));
+document.querySelectorAll(".accent-chip").forEach(b=>b.onclick=()=>savePrefs({accent:b.dataset.color}));
+document.querySelectorAll(".density-chip").forEach(b=>b.onclick=()=>savePrefs({density:+b.dataset.density}));
+$("radiusRange").addEventListener("input",e=>savePrefs({radius:+e.target.value}));
+$("animSwitch").onclick=()=>savePrefs({animations:!prefs.animations});
+$("notifSwitch").onclick=()=>savePrefs({notifications:!prefs.notifications});
+
+applyPrefs();
 </script>
 </body>
 </html>
